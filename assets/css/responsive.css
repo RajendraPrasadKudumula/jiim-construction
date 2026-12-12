@@ -2,32 +2,101 @@
  * RESPONSIVE STYLES — Tablet & Mobile Adjustments
  * ============================================================================ */
 
+@media (max-width: 1360px) {
+  .navbar {
+    padding: 6px 1.25rem;
+    gap: 10px;
+  }
+
+  .navbar-brand {
+    font-size: 14px;
+  }
+
+  .navbar-brand small {
+    font-size: 7px;
+    letter-spacing: 0.16em;
+  }
+
+  .navbar .nav-link {
+    padding: 8px 8px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .navbar .nav-cta {
+    padding: 10px 13px;
+    font-size: 10px;
+  }
+}
+
 @media (max-width: 1199px) {
   .navbar {
+    flex-wrap: wrap;
     padding: 6px 1rem;
+    gap: 8px;
   }
 
   .navbar-toggler {
-    display: block;
+    display: inline-flex;
+    flex-shrink: 0;
   }
 
   .navbar-collapse {
-    display: none;
+    display: flex;
     width: 100%;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 20px 0;
+    align-items: stretch;
     margin-left: 0;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding: 0;
+    border-top: 1px solid transparent;
+    transition:
+      max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      padding 0.3s ease,
+      border-color 0.3s ease;
   }
 
   .navbar-collapse.show {
-    display: flex;
+    max-height: 620px;
+    opacity: 1;
+    padding: 16px 0 20px;
+    border-top-color: rgba(198, 166, 103, 0.18);
   }
 
   .navbar-nav {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     width: 100%;
+    gap: 4px;
+    padding: 0;
+  }
+
+  .nav-indicator {
+    display: none;
+  }
+
+  .navbar .nav-link {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    font-size: 12px;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+  }
+
+  .navbar .nav-link.active {
+    background: rgba(198, 166, 103, 0.12);
+    border-left-color: var(--gold);
+  }
+
+  .navbar .nav-cta {
+    width: 100%;
+    justify-content: center;
+    margin-top: 12px;
+    min-height: 46px;
   }
 
   .cards-grid {
@@ -47,11 +116,47 @@
 
 @media (max-width: 767px) {
   .navbar {
-    min-height: 75px;
+    min-height: 70px;
+    padding: 6px 14px;
+    gap: 8px;
+  }
+
+  .brand-mark,
+  .brand-mark img {
+    width: 48px;
+    height: 48px;
   }
 
   .navbar-brand {
-    font-size: 13px;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    letter-spacing: 0.09em;
+    gap: 8px;
+  }
+
+  .brand-wordmark {
+    min-width: 0;
+  }
+
+  .navbar-brand small {
+    font-size: 6.5px;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jim-preloader-logo {
+    width: 108px;
+    height: 108px;
+  }
+
+  .jim-preloader-ring {
+    width: 148px;
+    height: 148px;
+    margin-top: -88px;
+    margin-left: -74px;
   }
 
   .section {
@@ -109,6 +214,12 @@
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .jim-preloader {
+    display: none !important;
   }
 }

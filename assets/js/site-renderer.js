@@ -28,6 +28,32 @@
       .replace(/'/g, "&#39;");
   }
 
+  const NAV_ICONS = {
+    home: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>',
+    about: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>',
+    projects: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 4.5 9-4.5"/></svg>',
+    hotels: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 11h3a1 1 0 0 1 1 1v9"/><path d="M8 7h4M8 11h4M8 15h4M2 21h20"/></svg>',
+    villas: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12 12 5l9 7"/><path d="M5 10.5V20h14v-9.5"/><path d="M9 20v-4a3 3 0 0 1 6 0v4"/></svg>',
+    plots: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 11h18M11 4v16"/></svg>',
+    houses: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/><path d="M10 14h4"/></svg>',
+    contact: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
+  };
+
+  function getStoredJson(key) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setStoredValue(key, value) {
+    try {
+      sessionStorage.setItem(key, value);
+    } catch (_) {}
+  }
+
   function renderHeader() {
     const header = document.getElementById("siteHeader");
     const settings = window.SITE_SETTINGS;
@@ -36,8 +62,9 @@
     const activePage = document.body.dataset.page || "";
     const navItemsHtml = settings.navigation
       .map((item) => {
-        const isActive = item.id === activePage ? " active" : "";
-        return `<li class="nav-item"><a class="nav-link${isActive}" href="${resolvePath(item.url)}">${escapeHtml(item.label)}</a></li>`;
+        const isActive = item.id === activePage;
+        const iconSvg = NAV_ICONS[item.id] || "";
+        return `<li class="nav-item"><a class="nav-link${isActive ? " active" : ""}" data-nav-id="${escapeHtml(item.id)}" href="${resolvePath(item.url)}"${isActive ? ' aria-current="page"' : ""}>${iconSvg}<span class="nav-label">${escapeHtml(item.label)}</span></a></li>`;
       })
       .join("");
 
@@ -45,9 +72,9 @@
       <nav class="navbar container-fluid" aria-label="Main navigation">
         <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
           <span class="brand-mark">
-            <img src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="80" height="80">
+            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="72" height="72">
           </span>
-          <span>
+          <span class="brand-wordmark">
             ${escapeHtml(settings.brand.nameFirst)} <b>${escapeHtml(settings.brand.nameSecond)}</b>
             <small>${escapeHtml(settings.brand.tagline)}</small>
           </span>
@@ -56,20 +83,282 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="navbar-collapse" id="mainNav">
-          <ul class="navbar-nav">${navItemsHtml}</ul>
-          <a href="${resolvePath(settings.headerButton.url)}" class="btn btn-gold">${escapeHtml(settings.headerButton.label)} <span>↗</span></a>
+          <ul class="navbar-nav" id="navbarNav">
+            <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+            ${navItemsHtml}
+          </ul>
+          <a href="${resolvePath(settings.headerButton.url)}" class="btn btn-gold nav-cta">
+            <span>${escapeHtml(settings.headerButton.label)}</span>
+            <span class="nav-cta-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </nav>
     `;
 
+    initHeaderBehavior(header);
+    initNavIndicator();
+    initIntroAnimation(header, settings);
+  }
+
+  function initHeaderBehavior(header) {
     const toggler = document.getElementById("navToggler");
     const navCollapse = document.getElementById("mainNav");
+
+    const closeMenu = () => {
+      if (!toggler || !navCollapse) return;
+      navCollapse.classList.remove("show");
+      toggler.setAttribute("aria-expanded", "false");
+    };
+
     if (toggler && navCollapse) {
       toggler.addEventListener("click", () => {
         const isOpen = navCollapse.classList.toggle("show");
         toggler.setAttribute("aria-expanded", String(isOpen));
       });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && navCollapse.classList.contains("show")) {
+          closeMenu();
+          toggler.focus();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (navCollapse.classList.contains("show") && !header.contains(e.target)) {
+          closeMenu();
+        }
+      });
     }
+
+    const onScroll = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 14);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  function initNavIndicator() {
+    const navList = document.getElementById("navbarNav");
+    const indicator = document.getElementById("navIndicator");
+    if (!navList || !indicator) return;
+
+    const links = Array.from(navList.querySelectorAll(".nav-link"));
+    const activeLink = navList.querySelector(".nav-link.active");
+
+    const measureLink = (link) => {
+      if (!link) return null;
+      const listRect = navList.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      return {
+        x: Math.round((linkRect.left - listRect.left) * 100) / 100,
+        width: Math.round(linkRect.width * 100) / 100
+      };
+    };
+
+    const moveIndicator = (metrics, isPreview, instant) => {
+      if (!metrics || metrics.width <= 0) {
+        indicator.classList.remove("is-visible");
+        return;
+      }
+      if (instant) {
+        indicator.style.transition = "none";
+      }
+      indicator.style.width = `${metrics.width}px`;
+      indicator.style.transform = `translate3d(${metrics.x}px, 0, 0)`;
+      indicator.classList.add("is-visible");
+      indicator.classList.toggle("is-preview", Boolean(isPreview));
+
+      if (instant) {
+        void indicator.offsetWidth;
+        indicator.style.transition = "";
+      }
+    };
+
+    const prevMetrics = getStoredJson("jim_prev_indicator");
+    try {
+      sessionStorage.removeItem("jim_prev_indicator");
+    } catch (_) {}
+
+    const syncToActive = (animateFromPrevious) => {
+      if (window.innerWidth <= 1199 || !activeLink) {
+        indicator.classList.remove("is-visible");
+        return;
+      }
+      if (animateFromPrevious && prevMetrics && prevMetrics.width > 0) {
+        moveIndicator(prevMetrics, false, true);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            moveIndicator(measureLink(activeLink), false, false);
+          });
+        });
+      } else {
+        moveIndicator(measureLink(activeLink), false, true);
+      }
+    };
+
+    syncToActive(true);
+
+    let isHovering = false;
+    links.forEach((link) => {
+      link.addEventListener("pointerenter", () => {
+        if (window.innerWidth <= 1199) return;
+        isHovering = true;
+        const m = measureLink(link);
+        moveIndicator(m, !link.classList.contains("active"), false);
+      });
+
+      link.addEventListener("focus", () => {
+        if (window.innerWidth <= 1199) return;
+        const m = measureLink(link);
+        moveIndicator(m, !link.classList.contains("active"), false);
+      });
+
+      link.addEventListener("click", () => {
+        const currentMetrics = measureLink(activeLink || link);
+        if (currentMetrics) {
+          setStoredValue("jim_prev_indicator", JSON.stringify(currentMetrics));
+        }
+      });
+    });
+
+    navList.addEventListener("pointerleave", () => {
+      isHovering = false;
+      if (window.innerWidth <= 1199) return;
+      if (activeLink) {
+        moveIndicator(measureLink(activeLink), false, false);
+      } else {
+        indicator.classList.remove("is-visible");
+      }
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (!isHovering && window.innerWidth > 1199 && activeLink) {
+          moveIndicator(measureLink(activeLink), false, true);
+        }
+      });
+      ro.observe(navList);
+      if (activeLink) ro.observe(activeLink);
+    }
+
+    window.addEventListener(
+      "resize",
+      () => {
+        if (window.innerWidth <= 1199) {
+          indicator.classList.remove("is-visible");
+          return;
+        }
+        syncToActive(false);
+      },
+      { passive: true }
+    );
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!isHovering && window.innerWidth > 1199 && activeLink) {
+          moveIndicator(measureLink(activeLink), false, true);
+        }
+      });
+    }
+  }
+
+  function initIntroAnimation(header, settings) {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const navEntries = performance.getEntriesByType ? performance.getEntriesByType("navigation") : [];
+    const navType = navEntries.length ? navEntries[0].type : "";
+    const isReload = navType === "reload";
+    const alreadyPlayed = Boolean(getStoredJson("jim_intro_done"));
+
+    if (alreadyPlayed && !isReload) {
+      return;
+    }
+    setStoredValue("jim_intro_done", "1");
+
+    const navLogoImg = document.getElementById("navBrandLogo");
+    if (!navLogoImg) return;
+
+    header.classList.add("is-intro-active");
+    navLogoImg.style.opacity = "0";
+
+    const preloader = document.createElement("div");
+    preloader.className = "jim-preloader";
+    preloader.id = "jimPreloader";
+    preloader.setAttribute("aria-hidden", "true");
+    preloader.innerHTML = `
+      <div class="jim-preloader-backdrop"></div>
+      <div class="jim-preloader-stage">
+        <div class="jim-preloader-ring"></div>
+        <img class="jim-preloader-logo" src="${resolvePath(settings.brand.logo)}" alt="" width="132" height="132">
+        <div class="jim-preloader-caption">
+          <span class="jim-preloader-title">${escapeHtml(settings.brand.nameFirst)} ${escapeHtml(settings.brand.nameSecond)}</span>
+          <span class="jim-preloader-bar"></span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(preloader);
+
+    const introLogo = preloader.querySelector(".jim-preloader-logo");
+    const minShowcaseDelay = new Promise((resolve) => setTimeout(resolve, 440));
+    const logoReady = introLogo && introLogo.decode
+      ? Promise.race([introLogo.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 350))])
+      : Promise.resolve();
+
+    const domReady =
+      document.readyState === "complete" || document.readyState === "interactive"
+        ? Promise.resolve()
+        : new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+
+    Promise.all([domReady, logoReady, minShowcaseDelay]).then(() => {
+      if (!document.body.contains(preloader) || !introLogo) return;
+
+      const fromRect = introLogo.getBoundingClientRect();
+      const toRect = navLogoImg.getBoundingClientRect();
+
+      if (fromRect.width === 0 || toRect.width === 0) {
+        navLogoImg.style.opacity = "";
+        header.classList.remove("is-intro-active");
+        preloader.remove();
+        return;
+      }
+
+      const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+      const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+      const scale = toRect.width / fromRect.width;
+
+      preloader.classList.add("is-fading-backdrop");
+      void preloader.offsetWidth;
+      preloader.classList.add("is-flying");
+
+      introLogo.style.transition = "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)";
+      introLogo.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+
+      setTimeout(() => {
+        header.classList.remove("is-intro-active");
+      }, 340);
+
+      let finished = false;
+      const finishIntro = () => {
+        if (finished) return;
+        finished = true;
+        navLogoImg.style.opacity = "";
+        header.classList.remove("is-intro-active");
+        requestAnimationFrame(() => {
+          preloader.remove();
+        });
+      };
+
+      introLogo.addEventListener(
+        "transitionend",
+        (e) => {
+          if (e.propertyName === "transform") finishIntro();
+        },
+        { once: true }
+      );
+      setTimeout(finishIntro, 760);
+    });
   }
 
   function renderCta() {
@@ -79,7 +368,8 @@
 
     const c = settings.ctaSection;
     if (c.backgroundImage) {
-      cta.style.setProperty("--cta-bg", `url("${resolvePath(c.backgroundImage)}")`);
+      const resolvedBg = new URL(resolvePath(c.backgroundImage), document.baseURI).href;
+      cta.style.setProperty("--cta-bg", `url("${resolvedBg}")`);
     }
 
     cta.innerHTML = `
