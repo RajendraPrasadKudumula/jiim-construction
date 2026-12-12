@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102820">
+  <meta name="description" content="JIM Developers: luxury villas, residential plots, homes and hospitality developments in Tirupati.">
+  <title>JIM DEVELOPERS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="assets/css/base.css" rel="stylesheet">
+  <link href="assets/css/layout.css" rel="stylesheet">
+  <link href="assets/css/sections.css" rel="stylesheet">
+  <link href="assets/css/responsive.css" rel="stylesheet">
+</head>
+
+<body data-root="./" data-page="home">
+  <!-- Shared Navigation Header (rendered from content/site-settings.js) -->
+  <header class="site-header" id="siteHeader"></header>
+
+  <main>
+    <!-- Hero Video (source set from content/home.js) -->
+    <section class="jim-video-hero">
+      <video
+        class="jim-hero-video"
+        id="jimHeroVideo"
+        width="1280"
+        height="720"
+        autoplay
+        muted
+        loop
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        disablepictureinpicture
+        disableremoteplayback
+        aria-hidden="true">
+      </video>
+    </section>
+
+    <!-- Brand Identity (rendered from content/home.js) -->
+    <section class="jim-brand" id="brand-identity" aria-labelledby="brand-title"></section>
+
+    <!-- What We Create (rendered from content/home.js) -->
+    <section class="section" id="homeCategories"></section>
+
+    <!-- Project Spotlight (rendered from content/home.js) -->
+    <section class="section" id="homeSpotlight"></section>
+
+    <!-- Our Commitments (rendered from content/home.js) -->
+    <section class="section section-dark" id="homeCommitments"></section>
+
+    <!-- Shared Call-To-Action (rendered from content/site-settings.js) -->
+    <section class="cta" id="siteCta"></section>
+  </main>
+
+  <!-- Shared Footer & Floating Button (rendered from content/site-settings.js) -->
+  <footer class="footer" id="siteFooter"></footer>
+  <a class="floating-contact" id="floatingContact" href="pages/contact.html#enquiry" aria-label="Send a property enquiry">✉</a>
+
+  <script src="content/site-settings.js" defer></script>
+  <script src="content/home.js" defer></script>
+  <script src="assets/js/site-renderer.js" defer></script>
+  <script src="assets/js/hero-video.js" defer></script>
+</body>
+
+</html>

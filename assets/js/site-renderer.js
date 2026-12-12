@@ -1,0 +1,654 @@
+/**
+ * ============================================================================
+ * JIM DEVELOPERS — SITE RENDERER (Vanilla JavaScript)
+ * ============================================================================
+ * Reads human-editable files from /content/*.js and builds the shared Header,
+ * Footer, CTA banner, and page sections. Works both locally (file://) and
+ * when hosted online (GitHub Pages, Netlify, etc.).
+ * ============================================================================
+ */
+
+(function () {
+  const rootPrefix = document.body.dataset.root || "./";
+
+  function resolvePath(path) {
+    if (!path) return "";
+    if (/^(https?:|mailto:|tel:|#|\/)/i.test(path)) {
+      return path;
+    }
+    return rootPrefix + path.replace(/^\.\//, "");
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderHeader() {
+    const header = document.getElementById("siteHeader");
+    const settings = window.SITE_SETTINGS;
+    if (!header || !settings) return;
+
+    const activePage = document.body.dataset.page || "";
+    const navItemsHtml = settings.navigation
+      .map((item) => {
+        const isActive = item.id === activePage ? " active" : "";
+        return `<li class="nav-item"><a class="nav-link${isActive}" href="${resolvePath(item.url)}">${escapeHtml(item.label)}</a></li>`;
+      })
+      .join("");
+
+    header.innerHTML = `
+      <nav class="navbar container-fluid" aria-label="Main navigation">
+        <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
+          <span class="brand-mark">
+            <img src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="80" height="80">
+          </span>
+          <span>
+            ${escapeHtml(settings.brand.nameFirst)} <b>${escapeHtml(settings.brand.nameSecond)}</b>
+            <small>${escapeHtml(settings.brand.tagline)}</small>
+          </span>
+        </a>
+        <button class="navbar-toggler" id="navToggler" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="navbar-collapse" id="mainNav">
+          <ul class="navbar-nav">${navItemsHtml}</ul>
+          <a href="${resolvePath(settings.headerButton.url)}" class="btn btn-gold">${escapeHtml(settings.headerButton.label)} <span>↗</span></a>
+        </div>
+      </nav>
+    `;
+
+    const toggler = document.getElementById("navToggler");
+    const navCollapse = document.getElementById("mainNav");
+    if (toggler && navCollapse) {
+      toggler.addEventListener("click", () => {
+        const isOpen = navCollapse.classList.toggle("show");
+        toggler.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+  }
+
+  function renderCta() {
+    const cta = document.getElementById("siteCta");
+    const settings = window.SITE_SETTINGS;
+    if (!cta || !settings || !settings.ctaSection) return;
+
+    const c = settings.ctaSection;
+    if (c.backgroundImage) {
+      cta.style.setProperty("--cta-bg", `url("${resolvePath(c.backgroundImage)}")`);
+    }
+
+    cta.innerHTML = `
+      <div class="container text-center">
+        <span class="eyebrow">${escapeHtml(c.eyebrow)}</span>
+        <h2>${escapeHtml(c.titleLine1)}<br>${escapeHtml(c.titleLine2)}</h2>
+        <p>${escapeHtml(c.description)}</p>
+        <a class="btn btn-gold" href="${resolvePath(c.primaryButtonUrl)}">${escapeHtml(c.primaryButtonText)}</a>
+        <a class="btn btn-outline-light" href="${resolvePath(c.secondaryButtonUrl)}">${escapeHtml(c.secondaryButtonText)}</a>
+      </div>
+    `;
+  }
+
+  function renderFooter() {
+    const footer = document.getElementById("siteFooter");
+    const floatingBtn = document.getElementById("floatingContact");
+    const settings = window.SITE_SETTINGS;
+    if (!settings) return;
+
+    if (footer && settings.footer) {
+      const f = settings.footer;
+      const exploreHtml = f.exploreLinks
+        .map((link) => `<a href="${resolvePath(link.url)}">${escapeHtml(link.label)}</a>`)
+        .join("");
+
+      footer.innerHTML = `
+        <div class="container">
+          <div class="footer-grid">
+            <div>
+              <div class="footer-brand">${escapeHtml(f.brandName)}</div>
+              <p>${escapeHtml(f.tagline)}</p>
+              <p>${escapeHtml(f.description)}</p>
+            </div>
+            <div>
+              <h4>${escapeHtml(f.exploreTitle)}</h4>
+              ${exploreHtml}
+            </div>
+            <div>
+              <h4>${escapeHtml(f.connectTitle)}</h4>
+              <p>${escapeHtml(f.location)}</p>
+              <a href="${resolvePath(f.contactLinkUrl)}">${escapeHtml(f.contactLinkLabel)}</a>
+              <p class="muted">${escapeHtml(f.note)}</p>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <span>© ${new Date().getFullYear()} ${escapeHtml(f.copyrightOwner)}. All rights reserved.</span>
+            <span>${escapeHtml(f.bottomRightText)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    if (floatingBtn && settings.floatingContact) {
+      floatingBtn.href = resolvePath(settings.floatingContact.url);
+      floatingBtn.setAttribute("aria-label", settings.floatingContact.ariaLabel);
+    }
+  }
+
+  function renderProjectCard(item, includeCategory) {
+    const categoryAttr = includeCategory ? ` data-category="${escapeHtml(item.category || "")}"` : "";
+    return `
+      <article class="project-card"${categoryAttr}>
+        <a href="${resolvePath(item.url)}" class="card-photo">
+          <img src="${resolvePath(item.image)}" alt="${escapeHtml(item.imageAlt || item.title)}" loading="lazy">
+        </a>
+        <div class="card-content">
+          <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.description)}</p>
+          <a class="text-link" href="${resolvePath(item.url)}">${escapeHtml(item.linkText || "Explore")} <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderBrandVisual(row) {
+    if (row.type === "single-image") {
+      return `
+        <figure class="brand-visual">
+          <img class="brand-logo" src="${resolvePath(row.image)}" alt="${escapeHtml(row.imageAlt)}" loading="lazy" decoding="async">
+        </figure>
+      `;
+    }
+
+    const modifier = row.type === "palette"
+      ? "brand-visual--palette"
+      : row.type === "spirit"
+        ? "brand-visual--spirit"
+        : "brand-visual--promise";
+
+    const tilesHtml = (row.tiles || [])
+      .map((tile) => `
+        <div class="brand-tile">
+          <img src="${resolvePath(tile.image)}" width="${tile.width}" height="${tile.height}" alt="${escapeHtml(tile.alt || "")}" loading="lazy" decoding="async">
+          <strong>${escapeHtml(tile.label)}</strong>
+        </div>
+      `)
+      .join("");
+
+    return `<figure class="brand-visual ${modifier}">${tilesHtml}</figure>`;
+  }
+
+  function renderBrandCopy(row) {
+    let extraHtml = "";
+
+    if (row.bodyHtml) {
+      extraHtml += `<p>${row.bodyHtml}</p>`;
+    }
+    if (row.subtitle) {
+      extraHtml += `<p>${escapeHtml(row.subtitle)}</p>`;
+    }
+    if (row.notes) {
+      extraHtml += `<ul class="brand-palette-notes">${row.notes
+        .map((note) => `<li><strong>${escapeHtml(note.label)}</strong>${escapeHtml(note.text)}</li>`)
+        .join("")}</ul>`;
+    }
+    if (row.values) {
+      extraHtml += `<ul class="brand-values">${row.values
+        .map((val) => `<li><strong>${escapeHtml(val)}</strong></li>`)
+        .join("")}</ul>`;
+    }
+    if (row.statements) {
+      extraHtml += `<div class="brand-promise">${row.statements
+        .map((st) => `<span>${escapeHtml(st)}</span>`)
+        .join("")}</div>`;
+    }
+
+    return `
+      <div class="brand-copy">
+        <span class="brand-kicker">${escapeHtml(row.kicker)}</span>
+        <h3 id="${escapeHtml(row.id)}">${escapeHtml(row.title)}</h3>
+        ${extraHtml}
+      </div>
+    `;
+  }
+
+  function renderHomePage() {
+    const data = window.HOME_CONTENT;
+    if (!data) return;
+
+    const videoEl = document.getElementById("jimHeroVideo");
+    if (videoEl && data.heroVideo) {
+      videoEl.width = data.heroVideo.width;
+      videoEl.height = data.heroVideo.height;
+      videoEl.innerHTML = `<source src="${resolvePath(data.heroVideo.src)}" type="video/mp4">`;
+      videoEl.load();
+    }
+
+    const brandSection = document.getElementById("brand-identity");
+    if (brandSection && data.brandIdentity) {
+      const b = data.brandIdentity;
+      const rowsHtml = b.rows
+        .map((row) => {
+          const isReverse = row.layout === "image-right";
+          const visual = renderBrandVisual(row);
+          const copy = renderBrandCopy(row);
+          return `
+            <article class="brand-row${isReverse ? " brand-row--reverse" : ""}" aria-labelledby="${escapeHtml(row.id)}">
+              ${isReverse ? copy + visual : visual + copy}
+            </article>
+          `;
+        })
+        .join("");
+
+      brandSection.innerHTML = `
+        <div class="container">
+          <div class="brand-intro">
+            <span class="brand-kicker">${escapeHtml(b.kicker)}</span>
+            <h2 id="brand-title">${escapeHtml(b.title)}</h2>
+            <p>${escapeHtml(b.description)}</p>
+          </div>
+          ${rowsHtml}
+          <div class="brand-signoff">${escapeHtml(b.signoff)}</div>
+        </div>
+      `;
+    }
+
+    const categoriesEl = document.getElementById("homeCategories");
+    if (categoriesEl && data.categoriesSection) {
+      const cs = data.categoriesSection;
+      categoriesEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(cs.eyebrow)}</span>
+            <h2>${escapeHtml(cs.titleLine1)}<br>${escapeHtml(cs.titleLine2)}</h2>
+            <p>${escapeHtml(cs.description)}</p>
+          </div>
+          <div class="cards-grid">
+            ${cs.items.map((item) => renderProjectCard(item, false)).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    const spotlightEl = document.getElementById("homeSpotlight");
+    if (spotlightEl && data.spotlight) {
+      const s = data.spotlight;
+      spotlightEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(s.sectionEyebrow)}</span>
+            <h2>${escapeHtml(s.sectionTitle)}</h2>
+          </div>
+          <div class="split-grid">
+            <div>
+              <img class="wide-image" src="${resolvePath(s.image)}" alt="${escapeHtml(s.imageAlt)}" loading="lazy">
+            </div>
+            <div>
+              <span class="eyebrow">${escapeHtml(s.eyebrow)}</span>
+              <h2 class="display-heading">${escapeHtml(s.title)}</h2>
+              <p>${escapeHtml(s.description)}</p>
+              ${s.features.map((feat) => `<div class="feature-line">${escapeHtml(feat)} <span>↗</span></div>`).join("")}
+              <a class="btn btn-darkgreen mt-4" href="${resolvePath(s.buttonUrl)}">${escapeHtml(s.buttonText)}</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const commitmentsEl = document.getElementById("homeCommitments");
+    if (commitmentsEl && data.commitments) {
+      const cm = data.commitments;
+      commitmentsEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(cm.eyebrow)}</span>
+            <h2>${escapeHtml(cm.title)}</h2>
+          </div>
+          <div class="values-grid">
+            ${cm.items
+              .map((item) => `<div class="value-item"><span>${escapeHtml(item.number)}</span><h3>${escapeHtml(item.title)}</h3></div>`)
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function renderInnerHero(targetId, hero) {
+    const el = document.getElementById(targetId);
+    if (!el || !hero) return;
+    el.innerHTML = `
+      <div class="container">
+        <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
+        <h1>${escapeHtml(hero.title)}</h1>
+        <p>${escapeHtml(hero.description)}</p>
+      </div>
+    `;
+  }
+
+  function renderAboutPage() {
+    const data = window.ABOUT_CONTENT;
+    if (!data) return;
+
+    renderInnerHero("pageHero", data.hero);
+
+    const storyEl = document.getElementById("aboutStory");
+    if (storyEl && data.story) {
+      const s = data.story;
+      storyEl.innerHTML = `
+        <div class="container">
+          <div class="split-grid split-grid--equal">
+            <div>
+              <img class="wide-image" src="${resolvePath(s.image)}" alt="${escapeHtml(s.imageAlt)}" loading="lazy">
+            </div>
+            <div>
+              <span class="eyebrow">${escapeHtml(s.eyebrow)}</span>
+              <h2 class="display-heading">${escapeHtml(s.title)}</h2>
+              ${s.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const pillarsEl = document.getElementById("aboutPillars");
+    if (pillarsEl && data.pillars) {
+      pillarsEl.innerHTML = `
+        <div class="container">
+          <div class="grid-3">
+            ${data.pillars
+              .map(
+                (p) => `
+                  <div class="info-panel">
+                    <span class="eyebrow">${escapeHtml(p.eyebrow)}</span>
+                    <h3>${escapeHtml(p.title)}</h3>
+                    <p>${escapeHtml(p.description)}</p>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    const philoEl = document.getElementById("aboutPhilosophy");
+    if (philoEl && data.philosophy) {
+      const ph = data.philosophy;
+      philoEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(ph.eyebrow)}</span>
+            <h2>${escapeHtml(ph.title)}</h2>
+          </div>
+          <p class="narrow-copy">${escapeHtml(ph.description)}</p>
+        </div>
+      `;
+    }
+  }
+
+  function renderProjectsPage() {
+    const data = window.PROJECTS_CONTENT;
+    if (!data) return;
+
+    renderInnerHero("pageHero", data.hero);
+
+    const filterBar = document.getElementById("projectsFilterBar");
+    if (filterBar && data.filters) {
+      filterBar.innerHTML = data.filters
+        .map(
+          (f, index) =>
+            `<button class="filter-btn${index === 0 ? " active" : ""}" type="button" data-filter="${escapeHtml(f.key)}">${escapeHtml(f.label)}</button>`
+        )
+        .join("");
+    }
+
+    const grid = document.getElementById("projectsGrid");
+    if (grid && data.items) {
+      grid.innerHTML = data.items.map((item) => renderProjectCard(item, true)).join("");
+    }
+  }
+
+  function renderCategoryPage(categoryKey) {
+    const all = window.CATEGORIES_CONTENT;
+    if (!all || !all[categoryKey]) return;
+    const data = all[categoryKey];
+
+    renderInnerHero("pageHero", data.hero);
+
+    const overviewEl = document.getElementById("categoryOverview");
+    if (overviewEl && data.overview) {
+      const o = data.overview;
+      overviewEl.innerHTML = `
+        <div class="container">
+          <div class="split-grid">
+            <div>
+              <img class="wide-image" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
+            </div>
+            <div>
+              <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
+              <h2 class="display-heading">${escapeHtml(o.title)}</h2>
+              <p>${escapeHtml(o.description)}</p>
+              <a class="btn btn-darkgreen mt-3" href="${resolvePath(o.buttonUrl)}">${escapeHtml(o.buttonText)}</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const focusEl = document.getElementById("categoryFocus");
+    if (focusEl && data.focus) {
+      const f = data.focus;
+      focusEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(f.eyebrow)}</span>
+            <h2>${escapeHtml(f.title)}</h2>
+          </div>
+          <div class="grid-3">
+            ${f.items
+              .map(
+                (item) => `
+                  <div class="info-panel">
+                    <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <p>${escapeHtml(item.description)}</p>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    const featuredEl = document.getElementById("categoryFeatured");
+    if (featuredEl) {
+      if (data.featured && data.featured.card) {
+        featuredEl.innerHTML = `
+          <div class="container">
+            <div class="section-heading">
+              <span class="eyebrow">${escapeHtml(data.featured.eyebrow)}</span>
+              <h2>${escapeHtml(data.featured.title)}</h2>
+            </div>
+            <div class="grid-3">
+              ${renderProjectCard(data.featured.card, false)}
+            </div>
+          </div>
+        `;
+      } else {
+        featuredEl.classList.add("d-none");
+      }
+    }
+  }
+
+  function renderSinduVillasPage() {
+    const data = window.SINDU_VILLAS_CONTENT;
+    if (!data) return;
+
+    renderInnerHero("pageHero", data.hero);
+
+    const overviewEl = document.getElementById("projectOverview");
+    if (overviewEl && data.overview) {
+      const o = data.overview;
+      overviewEl.innerHTML = `
+        <div class="container">
+          <div class="split-grid">
+            <div>
+              <img class="wide-image" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
+            </div>
+            <div>
+              <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
+              <h2 class="display-heading">${escapeHtml(o.title)}</h2>
+              <p>${escapeHtml(o.description)}</p>
+              <a class="btn btn-darkgreen mt-4" href="${resolvePath(o.buttonUrl)}">${escapeHtml(o.buttonText)}</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const highlightsEl = document.getElementById("projectHighlights");
+    if (highlightsEl && data.highlights) {
+      const h = data.highlights;
+      highlightsEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(h.eyebrow)}</span>
+            <h2>${escapeHtml(h.title)}</h2>
+          </div>
+          <div class="values-grid light-values">
+            ${h.items.map((item) => `<div class="value-item"><span>✦</span><h3>${escapeHtml(item)}</h3></div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    const plansEl = document.getElementById("projectPlans");
+    if (plansEl && data.plans) {
+      const p = data.plans;
+      plansEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(p.eyebrow)}</span>
+            <h2>${escapeHtml(p.title)}</h2>
+          </div>
+          <div class="grid-2">
+            ${p.items
+              .map(
+                (item) => `
+                  <div class="info-panel">
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <p>${escapeHtml(item.description)}</p>
+                    ${item.linkText ? `<a href="${resolvePath(item.linkUrl)}" class="text-link">${escapeHtml(item.linkText)}</a>` : ""}
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    const locationEl = document.getElementById("projectLocation");
+    if (locationEl && data.location) {
+      const loc = data.location;
+      locationEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(loc.eyebrow)}</span>
+            <h2>${escapeHtml(loc.title)}</h2>
+          </div>
+          <div class="map-frame">
+            <iframe title="${escapeHtml(loc.mapTitle)}" src="${escapeHtml(loc.mapEmbedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function renderContactPage() {
+    const data = window.CONTACT_CONTENT;
+    if (!data) return;
+
+    renderInnerHero("pageHero", data.hero);
+
+    const detailsEl = document.getElementById("contactDetails");
+    if (detailsEl && data.intro && data.details) {
+      detailsEl.innerHTML = `
+        <span class="eyebrow">${escapeHtml(data.intro.eyebrow)}</span>
+        <h2 class="display-heading">${escapeHtml(data.intro.title)}</h2>
+        <p>${escapeHtml(data.intro.subtitle)}</p>
+        ${data.details
+          .map(
+            (d) => `
+              <div class="contact-detail">
+                <strong>${escapeHtml(d.label)}</strong>
+                <span>${escapeHtml(d.value)}</span>
+              </div>
+            `
+          )
+          .join("")}
+      `;
+    }
+
+    if (data.form) {
+      const formEyebrow = document.getElementById("contactFormEyebrow");
+      const formTitle = document.getElementById("contactFormTitle");
+      const propertySelect = document.getElementById("property");
+      const submitBtn = document.getElementById("contactSubmitBtn");
+
+      if (formEyebrow) formEyebrow.textContent = data.form.eyebrow;
+      if (formTitle) formTitle.textContent = data.form.title;
+      if (submitBtn) submitBtn.textContent = data.form.submitText;
+
+      if (propertySelect && Array.isArray(data.form.propertyOptions)) {
+        const optionsHtml = data.form.propertyOptions
+          .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+          .join("");
+        propertySelect.innerHTML = `<option value="">Choose a category</option>${optionsHtml}`;
+      }
+    }
+
+    const mapEl = document.getElementById("contactMap");
+    if (mapEl && data.map) {
+      const m = data.map;
+      mapEl.innerHTML = `
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">${escapeHtml(m.eyebrow)}</span>
+            <h2>${escapeHtml(m.title)}</h2>
+          </div>
+          <div class="map-frame">
+            <iframe title="${escapeHtml(m.mapTitle)}" src="${escapeHtml(m.mapEmbedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          ${m.note ? `<p class="sample-note">${escapeHtml(m.note)}</p>` : ""}
+        </div>
+      `;
+    }
+  }
+
+  // Initialize shared chrome + current page content
+  renderHeader();
+  renderCta();
+  renderFooter();
+
+  const page = document.body.dataset.page;
+  if (page === "home") {
+    renderHomePage();
+  } else if (page === "about") {
+    renderAboutPage();
+  } else if (page === "projects") {
+    renderProjectsPage();
+  } else if (page === "hotels" || page === "villas" || page === "plots" || page === "houses") {
+    renderCategoryPage(page);
+  } else if (page === "sindu-villas") {
+    renderSinduVillasPage();
+  } else if (page === "contact") {
+    renderContactPage();
+  }
+})();

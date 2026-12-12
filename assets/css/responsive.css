@@ -1,0 +1,114 @@
+/* ============================================================================
+ * RESPONSIVE STYLES — Tablet & Mobile Adjustments
+ * ============================================================================ */
+
+@media (max-width: 1199px) {
+  .navbar {
+    padding: 6px 1rem;
+  }
+
+  .navbar-toggler {
+    display: block;
+  }
+
+  .navbar-collapse {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 0;
+    margin-left: 0;
+  }
+
+  .navbar-collapse.show {
+    display: flex;
+  }
+
+  .navbar-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  .split-grid,
+  .split-grid--equal,
+  .split-grid--contact,
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar {
+    min-height: 75px;
+  }
+
+  .navbar-brand {
+    font-size: 13px;
+  }
+
+  .section {
+    padding: 65px 0;
+  }
+
+  .cards-grid,
+  .projects-grid,
+  .values-grid,
+  .grid-3,
+  .grid-2,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wide-image {
+    height: 350px;
+  }
+
+  .inner-hero {
+    padding: 75px 0;
+  }
+
+  .footer-bottom {
+    display: block;
+  }
+
+  .footer-bottom span {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .form-panel {
+    padding: 22px;
+  }
+
+  .cta {
+    padding: 75px 0;
+  }
+
+  .jim-brand .brand-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .jim-brand .brand-row--reverse .brand-visual,
+  .jim-brand .brand-row--reverse .brand-copy {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

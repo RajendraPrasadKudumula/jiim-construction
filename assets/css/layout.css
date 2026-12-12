@@ -1,0 +1,251 @@
+/* ============================================================================
+ * LAYOUT STYLES — Header, Navigation, Inner Hero, CTA Banner & Footer
+ * ============================================================================ */
+
+/* Sticky Header & Navbar */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--green);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.14);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 86px;
+  padding: 6px 3rem;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.1;
+}
+
+.navbar-brand b {
+  font-weight: 500;
+}
+
+.navbar-brand small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.32em;
+  margin-top: 8px;
+  color: var(--gold);
+}
+
+.brand-mark {
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-mark img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.navbar-collapse {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.navbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar .nav-link {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 10px;
+  transition: color 0.2s;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--gold);
+}
+
+.navbar-toggler {
+  display: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: #fff;
+}
+
+.navbar-toggler-icon {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: #fff;
+  position: relative;
+}
+
+.navbar-toggler-icon::before,
+.navbar-toggler-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 22px;
+  height: 2px;
+  background: #fff;
+}
+
+.navbar-toggler-icon::before {
+  top: -7px;
+}
+
+.navbar-toggler-icon::after {
+  top: 7px;
+}
+
+/* Inner Page Hero */
+.inner-hero {
+  background: linear-gradient(115deg, #102820, #244436);
+  padding: 110px 0;
+  color: #fff;
+}
+
+.inner-hero h1 {
+  font-size: clamp(40px, 6vw, 76px);
+  max-width: 850px;
+  margin-bottom: 16px;
+}
+
+.inner-hero p {
+  color: #d4ded7;
+  max-width: 650px;
+  font-size: 16px;
+  margin-bottom: 0;
+}
+
+/* Shared CTA Banner */
+.cta {
+  padding: 105px 0;
+  background: linear-gradient(rgba(10, 36, 29, 0.91), rgba(10, 36, 29, 0.91)),
+    var(--cta-bg, url("../images/pages/cta-background.jpg")) center / cover;
+  color: #fff;
+}
+
+.cta h2 {
+  font-size: clamp(36px, 5vw, 66px);
+  margin-bottom: 12px;
+}
+
+.cta p {
+  color: #d3dcd6;
+  margin: 25px 0;
+}
+
+.cta .btn {
+  margin: 6px;
+}
+
+/* Footer */
+.footer {
+  background: #101c17;
+  color: #cad5cd;
+  padding: 75px 0 25px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 5fr 3fr 4fr;
+  gap: 48px;
+}
+
+.footer-brand {
+  font-family: "Montserrat", sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.footer p {
+  font-size: 13px;
+  max-width: 380px;
+  margin-bottom: 12px;
+}
+
+.footer h4 {
+  color: var(--gold);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.footer a {
+  display: block;
+  color: #c8d2cb;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.footer a:hover {
+  color: var(--gold);
+}
+
+.footer .muted {
+  opacity: 0.72;
+  font-size: 12px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 25px;
+  margin-top: 65px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+/* Floating Contact Button */
+.floating-contact {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--gold);
+  color: var(--green);
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  z-index: 50;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s;
+}
+
+.floating-contact:hover {
+  transform: translateY(-2px);
+}
