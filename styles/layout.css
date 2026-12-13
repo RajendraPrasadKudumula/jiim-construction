@@ -1,6 +1,149 @@
 /* ============================================================================
- * LAYOUT STYLES — Header, Animated Navbar, Inner Hero, CTA & Footer
+ * LAYOUT STYLES — Header, Animated Navbar, Preloader, Inner Hero, CTA & Footer
  * ============================================================================ */
+
+/* Initial Brand Loading Overlay (Continuous FLIP SVG Logo-to-Navbar Glide) */
+.jim-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 46%, #13392c 0%, var(--green) 62%, #071b14 100%);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.jim-preloader.is-fading-backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.jim-preloader-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, #13392c 0%, var(--green) 62%, #071b14 100%);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.jim-preloader.is-flying .jim-preloader-backdrop {
+  opacity: 0;
+}
+
+.jim-preloader-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.jim-preloader-ring {
+  position: absolute;
+  width: 288px;
+  height: 288px;
+  top: 50%;
+  left: 50%;
+  margin-top: -168px;
+  margin-left: -144px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 166, 103, 0.24);
+  border-top-color: var(--gold);
+  animation: jimRingSpin 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transition: opacity 0.4s ease, transform 0.45s ease;
+  pointer-events: none;
+}
+
+.jim-preloader.is-flying .jim-preloader-ring {
+  opacity: 0;
+  transform: scale(1.14);
+}
+
+.jim-preloader-logo {
+  position: relative;
+  width: 224px;
+  height: 168px;
+  object-fit: contain;
+  transform-origin: center center;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.52));
+  animation: jimLogoEntrance 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, filter;
+}
+
+.jim-preloader.is-flying .jim-preloader-logo {
+  animation: none;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
+}
+
+.jim-preloader-caption {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.jim-preloader.is-flying .jim-preloader-caption {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.jim-preloader-title {
+  font-family: "Montserrat", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.jim-preloader-bar {
+  width: 140px;
+  height: 2.5px;
+  background: rgba(198, 166, 103, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.jim-preloader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-hover));
+  border-radius: 999px;
+  animation: jimBarSweep 0.9s ease-in-out infinite;
+}
+
+@keyframes jimRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jimLogoEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jimBarSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
 
 /* Scroll-Triggered Section & Card Reveal Animations */
 .reveal-item {
@@ -88,7 +231,24 @@
   width: 72px;
   height: 54px;
   object-fit: contain;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.site-header.is-intro-active .brand-mark img {
+  opacity: 0;
+}
+
+.site-header.is-intro-active .brand-wordmark,
+.site-header.is-intro-active .navbar-collapse,
+.site-header.is-intro-active .navbar-toggler {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.brand-wordmark,
+.navbar-collapse,
+.navbar-toggler {
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .navbar-collapse {

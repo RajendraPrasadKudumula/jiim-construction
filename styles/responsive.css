@@ -147,6 +147,18 @@
     text-overflow: ellipsis;
   }
 
+  .jim-preloader-logo {
+    width: 176px;
+    height: 132px;
+  }
+
+  .jim-preloader-ring {
+    width: 224px;
+    height: 224px;
+    margin-top: -136px;
+    margin-left: -112px;
+  }
+
   .section {
     padding: 65px 0;
   }
@@ -210,5 +222,9 @@
   .reveal-item {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .jim-preloader {
+    display: none !important;
   }
 }

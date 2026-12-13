@@ -97,6 +97,7 @@
 
     initHeaderBehavior(header);
     initNavIndicator();
+    initIntroAnimation(header, settings);
   }
 
   function initHeaderBehavior(header) {
@@ -259,6 +260,105 @@
         }
       });
     }
+  }
+
+  function initIntroAnimation(header, settings) {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const navEntries = performance.getEntriesByType ? performance.getEntriesByType("navigation") : [];
+    const navType = navEntries.length ? navEntries[0].type : "";
+    const isReload = navType === "reload";
+    const alreadyPlayed = Boolean(getStoredJson("jim_intro_done"));
+
+    if (alreadyPlayed && !isReload) {
+      return;
+    }
+    setStoredValue("jim_intro_done", "1");
+
+    const navLogoImg = document.getElementById("navBrandLogo");
+    if (!navLogoImg) return;
+
+    header.classList.add("is-intro-active");
+    navLogoImg.style.opacity = "0";
+
+    const preloader = document.createElement("div");
+    preloader.className = "jim-preloader";
+    preloader.id = "jimPreloader";
+    preloader.setAttribute("aria-hidden", "true");
+    preloader.innerHTML = `
+      <div class="jim-preloader-backdrop"></div>
+      <div class="jim-preloader-stage">
+        <div class="jim-preloader-ring"></div>
+        <img class="jim-preloader-logo" src="${resolvePath(settings.brand.logo)}" alt="" width="224" height="168">
+        <div class="jim-preloader-caption">
+          <span class="jim-preloader-title">${escapeHtml(settings.brand.nameFirst)} ${escapeHtml(settings.brand.nameSecond)}</span>
+          <span class="jim-preloader-bar"></span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(preloader);
+
+    const introLogo = preloader.querySelector(".jim-preloader-logo");
+    const minShowcaseDelay = new Promise((resolve) => setTimeout(resolve, 1050));
+    const logoReady = introLogo && introLogo.decode
+      ? Promise.race([introLogo.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 400))])
+      : Promise.resolve();
+
+    const domReady =
+      document.readyState === "complete" || document.readyState === "interactive"
+        ? Promise.resolve()
+        : new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+
+    Promise.all([domReady, logoReady, minShowcaseDelay]).then(() => {
+      if (!document.body.contains(preloader) || !introLogo) return;
+
+      const fromRect = introLogo.getBoundingClientRect();
+      const toRect = navLogoImg.getBoundingClientRect();
+
+      if (fromRect.width === 0 || toRect.width === 0) {
+        navLogoImg.style.opacity = "";
+        header.classList.remove("is-intro-active");
+        preloader.remove();
+        return;
+      }
+
+      const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+      const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+      const scale = toRect.width / fromRect.width;
+
+      preloader.classList.add("is-fading-backdrop");
+      void preloader.offsetWidth;
+      preloader.classList.add("is-flying");
+
+      introLogo.style.transition = "transform 1050ms cubic-bezier(0.22, 1, 0.36, 1), filter 1050ms ease";
+      introLogo.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+
+      setTimeout(() => {
+        header.classList.remove("is-intro-active");
+      }, 480);
+
+      let finished = false;
+      const finishIntro = () => {
+        if (finished) return;
+        finished = true;
+        navLogoImg.style.opacity = "";
+        header.classList.remove("is-intro-active");
+        requestAnimationFrame(() => {
+          preloader.remove();
+        });
+      };
+
+      introLogo.addEventListener(
+        "transitionend",
+        (e) => {
+          if (e.propertyName === "transform") finishIntro();
+        },
+        { once: true }
+      );
+      setTimeout(finishIntro, 1180);
+    });
   }
 
   function renderCta() {
