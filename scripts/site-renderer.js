@@ -2,7 +2,7 @@
  * ============================================================================
  * JIM DEVELOPERS — SITE RENDERER (Vanilla JavaScript)
  * ============================================================================
- * Reads human-editable files from /content/*.js and builds the shared Header,
+ * Reads human-editable data files from /content/*.data.js and builds the shared Header,
  * Footer, CTA banner, and page sections. Works both locally (file://) and
  * when hosted online (GitHub Pages, Netlify, etc.).
  * ============================================================================

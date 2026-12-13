@@ -20,25 +20,25 @@ jiim-construction/
 │   ├── houses.html             # Residential Houses
 │   ├── sindu-villas.html       # Sindu Villas featured project
 │   └── contact.html            # Contact details, enquiry form & map
-├── content/                    # Easy-to-edit text, links & image paths
-│   ├── site-settings.js        # Brand name, logo, header nav, CTA & footer
-│   ├── home.js                 # Home page sections
-│   ├── about.js                # About page content
-│   ├── projects.js             # Projects list & filter tabs
-│   ├── categories.js           # Hotels, Villas, Plots & Houses content
-│   ├── sindu-villas.js         # Sindu Villas details
-│   └── contact.js              # Address, phone, email, form options & map
+├── content/                    # Easy-to-edit page text, links & image paths (.data.js)
+│   ├── site-settings.data.js   # Brand name, logo, header nav, CTA & footer
+│   ├── home.data.js            # Home page sections
+│   ├── about.data.js           # About page content
+│   ├── projects.data.js        # Projects list & filter tabs
+│   ├── categories.data.js      # Hotels, Villas, Plots & Houses content
+│   ├── sindu-villas.data.js    # Sindu Villas details
+│   └── contact.data.js         # Address, phone, email, form options & map
 ├── styles/                     # Website stylesheets (colors, layout, sections, mobile)
 │   ├── base.css                # Colors, fonts, buttons & grid helpers
 │   ├── layout.css              # Header, navbar, CTA banner & footer
 │   ├── sections.css            # Page sections, cards, forms & maps
 │   └── responsive.css          # Tablet & mobile layout rules
-├── assets/
-│   ├── js/
-│   │   ├── site-renderer.js    # Renders shared layout & page content from content/*.js
-│   │   ├── hero-video.js       # Hero video autoplay & endless loop
-│   │   ├── projects-filter.js  # Filter buttons on Projects page
-│   │   └── enquiry-form.js     # Enquiry form validation & submission
+├── scripts/                    # Website JavaScript logic (no need to edit for content changes)
+│   ├── site-renderer.js        # Renders shared layout & page content from content/*.data.js
+│   ├── hero-video.js           # Hero video autoplay & endless loop
+│   ├── projects-filter.js      # Filter buttons on Projects page
+│   └── enquiry-form.js         # Enquiry form validation & submission
+├── assets/                     # Media files only (images & videos)
 │   ├── images/
 │   │   ├── logo/               # Brand logo
 │   │   ├── brand/              # Signature Wing & value icons

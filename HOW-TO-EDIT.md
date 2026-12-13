@@ -28,19 +28,19 @@ Simply replace an image file with your new image **using the exact same filename
 
 ## 2. How to Change Text, Phone Numbers, Email & Address
 
-Open any file inside the **`content/`** folder using Notepad or any text editor:
+Open any **`.data.js`** file inside the **`content/`** folder using Notepad or any text editor (all website code lives separately in `scripts/` so you never need to touch code):
 
 | What you want to update | Open this file |
 | --- | --- |
-| Brand name, tagline, logo, menu links, footer | `content/site-settings.js` |
-| Home page headings, brand story, spotlight, commitments | `content/home.js` |
-| About Us page story, vision, mission, philosophy | `content/about.js` |
-| Projects list & adding new project cards | `content/projects.js` |
-| Hotels, Villas, Plots, Houses page text | `content/categories.js` |
-| Sindu Villas details, highlights & floor plan notes | `content/sindu-villas.js` |
-| Phone number, email, office address, Google Map | `content/contact.js` |
+| Brand name, tagline, logo, menu links, footer | `content/site-settings.data.js` |
+| Home page headings, brand story, spotlight, commitments | `content/home.data.js` |
+| About Us page story, vision, mission, philosophy | `content/about.data.js` |
+| Projects list & adding new project cards | `content/projects.data.js` |
+| Hotels, Villas, Plots, Houses page text | `content/categories.data.js` |
+| Sindu Villas details, highlights & floor plan notes | `content/sindu-villas.data.js` |
+| Phone number, email, office address, Google Map | `content/contact.data.js` |
 
-### Simple Rules When Editing `content/*.js` Files
+### Simple Rules When Editing `content/*.data.js` Files
 1. Only change the words **inside the quotes** `"like this"`.
 2. Keep the commas `,` and brackets `{ }` `[ ]` where they are.
 3. Save the file (`Ctrl + S`) and refresh the page in your browser (`Ctrl + F5`).
@@ -50,7 +50,7 @@ Open any file inside the **`content/`** folder using Notepad or any text editor:
 ## 3. How to Add a New Project Card
 
 1. Put your new project photo in `assets/images/projects/` (for example: `my-project.jpg`).
-2. Open `content/projects.js`.
+2. Open `content/projects.data.js`.
 3. Copy one block inside `items: [ ... ]` and paste it below:
    ```js
    {
