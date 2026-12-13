@@ -3,23 +3,27 @@
  * JIM DEVELOPERS — SCROLL REVEAL ANIMATIONS
  * ============================================================================
  * Smoothly reveals cards, brand rows, value tiles, and section headings as
- * they enter the viewport. Respects prefers-reduced-motion automatically.
+ * they enter the viewport. Respects prefers-reduced-motion automatically and
+ * supports re-initialization after smooth no-refresh route changes.
  * ============================================================================
  */
 
-(function () {
+window.initScrollAnimations = function () {
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (prefersReduced || typeof IntersectionObserver === "undefined") return;
 
-  const targets = document.querySelectorAll(
-    ".section-heading, .brand-row, .project-card, .info-panel, .value-item, .split-grid > div, .map-frame"
-  );
+  const targets = Array.from(
+    document.querySelectorAll(
+      ".section-heading, .brand-row, .project-card, .info-panel, .value-item, .split-grid > div, .map-frame"
+    )
+  ).filter((el) => !el.classList.contains("reveal-item"));
+
   if (!targets.length) return;
 
   targets.forEach((el, idx) => {
     el.classList.add("reveal-item");
-    const stagger = (idx % 4) * 65;
+    const stagger = (idx % 4) * 55;
     el.style.setProperty("--reveal-delay", `${stagger}ms`);
   });
 
@@ -31,8 +35,17 @@
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+    { threshold: 0.02, rootMargin: "0px 0px -10px 0px" }
   );
 
-  targets.forEach((el) => observer.observe(el));
-})();
+  const vh = window.innerHeight || 800;
+  targets.forEach((el) => {
+    if (el.getBoundingClientRect().top < vh * 0.96) {
+      el.classList.add("is-revealed");
+    } else {
+      observer.observe(el);
+    }
+  });
+};
+
+window.initScrollAnimations();

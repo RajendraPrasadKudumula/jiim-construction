@@ -4,10 +4,11 @@
  * ============================================================================
  * Keeps header height synced for full-viewport hero sizing and ensures
  * reliable muted autoplay + seamless endless looping on the homepage video.
+ * Safe to re-run across soft page transitions.
  * ============================================================================
  */
 
-(function () {
+window.initHeroVideo = function () {
   const header = document.querySelector(".site-header");
   const navCollapse = document.getElementById("mainNav");
 
@@ -18,14 +19,18 @@
   };
 
   updateHeaderHeight();
-  window.addEventListener("resize", updateHeaderHeight, { passive: true });
 
-  if (typeof ResizeObserver !== "undefined" && header) {
-    new ResizeObserver(updateHeaderHeight).observe(header);
+  if (!window.__jimHeroLayoutBound) {
+    window.__jimHeroLayoutBound = true;
+    window.addEventListener("resize", updateHeaderHeight, { passive: true });
+    if (typeof ResizeObserver !== "undefined" && header) {
+      new ResizeObserver(updateHeaderHeight).observe(header);
+    }
   }
 
   const video = document.getElementById("jimHeroVideo");
-  if (!video) return;
+  if (!video || video.dataset.bound === "1") return;
+  video.dataset.bound = "1";
 
   video.muted = true;
   video.defaultMuted = true;
@@ -35,7 +40,7 @@
   let retryTimer = null;
 
   const ensurePlay = () => {
-    if (document.hidden) return;
+    if (document.hidden || !document.body.contains(video)) return;
     if (!video.paused && !video.ended) return;
 
     const playPromise = video.play();
@@ -55,16 +60,26 @@
   });
 
   video.addEventListener("pause", () => {
-    if (document.hidden || video.ended) return;
+    if (document.hidden || video.ended || !document.body.contains(video)) return;
     clearTimeout(retryTimer);
     retryTimer = setTimeout(ensurePlay, 150);
   });
 
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) ensurePlay();
-  });
+  if (!window.__jimHeroVisibilityBound) {
+    window.__jimHeroVisibilityBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        const activeVideo = document.getElementById("jimHeroVideo");
+        if (activeVideo && activeVideo.paused) {
+          activeVideo.play().catch(() => {});
+        }
+      }
+    });
+  }
 
   const resumeOnInteraction = () => ensurePlay();
   window.addEventListener("pointerdown", resumeOnInteraction, { once: true, passive: true });
   window.addEventListener("touchstart", resumeOnInteraction, { once: true, passive: true });
-})();
+};
+
+window.initHeroVideo();

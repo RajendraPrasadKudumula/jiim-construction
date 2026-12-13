@@ -9,14 +9,19 @@
  */
 
 (function () {
-  const rootPrefix = document.body.dataset.root || "./";
+  const isHttp = location.protocol === "http:" || location.protocol === "https:";
+  const siteBaseUrl = new URL(document.body.dataset.root || "./", location.href).href;
 
   function resolvePath(path) {
     if (!path) return "";
     if (/^(https?:|mailto:|tel:|#|\/)/i.test(path)) {
       return path;
     }
-    return rootPrefix + path.replace(/^\.\//, "");
+    const clean = path.replace(/^\.\//, "");
+    if (isHttp) {
+      return new URL(clean, siteBaseUrl).pathname;
+    }
+    return (document.body.dataset.root || "./") + clean;
   }
 
   function escapeHtml(value) {
@@ -110,6 +115,7 @@
       navCollapse.classList.remove("show");
       toggler.setAttribute("aria-expanded", "false");
     };
+    window.__jimCloseMenu = closeMenu;
 
     if (toggler && navCollapse) {
       toggler.addEventListener("click", () => {
@@ -149,8 +155,9 @@
     const indicator = document.getElementById("navIndicator");
     if (!navList || !indicator) return;
 
-    const links = Array.from(navList.querySelectorAll(".nav-link"));
-    const activeLink = navList.querySelector(".nav-link.active");
+    let links = Array.from(navList.querySelectorAll(".nav-link"));
+    let activeLink = navList.querySelector(".nav-link.active");
+    let isHovering = false;
 
     const measureLink = (link) => {
       if (!link) return null;
@@ -203,9 +210,29 @@
       }
     };
 
+    window.__jimSyncNav = (pageId) => {
+      links = Array.from(navList.querySelectorAll(".nav-link"));
+      activeLink = null;
+      links.forEach((link) => {
+        const match = link.dataset.navId === pageId;
+        link.classList.toggle("active", match);
+        if (match) {
+          link.setAttribute("aria-current", "page");
+          activeLink = link;
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      isHovering = false;
+      if (window.innerWidth <= 1199 || !activeLink) {
+        indicator.classList.remove("is-visible");
+        return;
+      }
+      moveIndicator(measureLink(activeLink), false, false);
+    };
+
     syncToActive(true);
 
-    let isHovering = false;
     links.forEach((link) => {
       link.addEventListener("pointerenter", () => {
         if (window.innerWidth <= 1199) return;
@@ -973,23 +1000,193 @@
     }
   }
 
+  function renderPageById(page) {
+    if (page === "home") {
+      renderHomePage();
+    } else if (page === "about") {
+      renderAboutPage();
+    } else if (page === "projects") {
+      renderProjectsPage();
+    } else if (page === "hotels" || page === "villas" || page === "plots" || page === "houses") {
+      renderCategoryPage(page);
+    } else if (page === "sindu-villas") {
+      renderSinduVillasPage();
+    } else if (page === "contact") {
+      renderContactPage();
+    }
+  }
+
+  function initSoftRouter() {
+    if (!isHttp || typeof fetch !== "function" || typeof DOMParser === "undefined") return;
+
+    const pageCache = new Map();
+    const loadedScripts = new Set(
+      Array.from(document.querySelectorAll("script[src]")).map(
+        (s) => new URL(s.src, location.href).pathname
+      )
+    );
+    let navSeq = 0;
+
+    function loadScriptOnce(srcUrl) {
+      const urlObj = new URL(srcUrl, location.href);
+      if (loadedScripts.has(urlObj.pathname)) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = urlObj.href;
+        script.onload = () => {
+          loadedScripts.add(urlObj.pathname);
+          resolve();
+        };
+        script.onerror = reject;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchPageDescriptor(urlObj) {
+      const cacheKey = urlObj.origin + urlObj.pathname;
+      if (pageCache.has(cacheKey)) {
+        return pageCache.get(cacheKey);
+      }
+      const res = await fetch(urlObj.href, { credentials: "same-origin" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const mainEl = doc.querySelector("main");
+      const scriptUrls = Array.from(doc.querySelectorAll("script[src]"))
+        .map((s) => new URL(s.getAttribute("src"), urlObj.href).href)
+        .filter((u) => !u.endsWith("/site-renderer.js"));
+
+      const descriptor = {
+        title: doc.title || document.title,
+        pageId: (doc.body && doc.body.dataset.page) || "",
+        root: (doc.body && doc.body.dataset.root) || "./",
+        mainHtml: mainEl ? mainEl.innerHTML : "",
+        scriptUrls
+      };
+      pageCache.set(cacheKey, descriptor);
+      return descriptor;
+    }
+
+    async function softNavigate(urlObj, options = {}) {
+      const { pushState = true } = options;
+      const mySeq = ++navSeq;
+      const mainEl = document.querySelector("main");
+      if (!mainEl) {
+        location.href = urlObj.href;
+        return;
+      }
+
+      if (typeof window.__jimCloseMenu === "function") {
+        window.__jimCloseMenu();
+      }
+
+      document.body.classList.add("is-navigating");
+      const fadeOutTimer = new Promise((resolve) => setTimeout(resolve, 165));
+
+      try {
+        const descriptor = await fetchPageDescriptor(urlObj);
+        if (mySeq !== navSeq) return;
+
+        if (typeof window.__jimSyncNav === "function") {
+          window.__jimSyncNav(descriptor.pageId);
+        }
+
+        await Promise.all([
+          fadeOutTimer,
+          ...descriptor.scriptUrls.map((src) => loadScriptOnce(src))
+        ]);
+        if (mySeq !== navSeq) return;
+
+        document.title = descriptor.title;
+        document.body.dataset.page = descriptor.pageId;
+        document.body.dataset.root = descriptor.root;
+        mainEl.innerHTML = descriptor.mainHtml;
+
+        if (pushState) {
+          history.pushState({ url: urlObj.href }, "", urlObj.href);
+        }
+
+        renderCta();
+        renderPageById(descriptor.pageId);
+
+        if (descriptor.pageId === "home" && typeof window.initHeroVideo === "function") {
+          window.initHeroVideo();
+        }
+        if (descriptor.pageId === "projects" && typeof window.initProjectFilters === "function") {
+          window.initProjectFilters();
+        }
+        if (descriptor.pageId === "contact" && typeof window.initEnquiryForm === "function") {
+          window.initEnquiryForm();
+        }
+        if (typeof window.initScrollAnimations === "function") {
+          window.initScrollAnimations();
+        }
+
+        const progressBar = document.getElementById("headerScrollProgress");
+        if (progressBar) progressBar.style.transform = "scaleX(0)";
+
+        if (urlObj.hash) {
+          const hashTarget = document.getElementById(urlObj.hash.slice(1));
+          if (hashTarget) {
+            hashTarget.scrollIntoView({ behavior: "auto" });
+          } else {
+            window.scrollTo({ top: 0, behavior: "auto" });
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        requestAnimationFrame(() => {
+          document.body.classList.remove("is-navigating");
+        });
+      } catch (_) {
+        document.body.classList.remove("is-navigating");
+        location.href = urlObj.href;
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const link = e.target.closest("a[href]");
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+
+      const rawHref = link.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(rawHref)) {
+        if (rawHref && rawHref.startsWith("#") && typeof window.__jimCloseMenu === "function") {
+          window.__jimCloseMenu();
+        }
+        return;
+      }
+
+      const targetUrl = new URL(link.href, location.href);
+      if (targetUrl.origin !== location.origin) return;
+
+      if (targetUrl.pathname === location.pathname && targetUrl.search === location.search) {
+        if (typeof window.__jimCloseMenu === "function") window.__jimCloseMenu();
+        if (!targetUrl.hash) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return;
+      }
+
+      e.preventDefault();
+      softNavigate(targetUrl, { pushState: true });
+    });
+
+    window.addEventListener("popstate", () => {
+      softNavigate(new URL(location.href), { pushState: false });
+    });
+  }
+
   // Initialize shared chrome + current page content
   renderHeader();
   renderCta();
   renderFooter();
-
-  const page = document.body.dataset.page;
-  if (page === "home") {
-    renderHomePage();
-  } else if (page === "about") {
-    renderAboutPage();
-  } else if (page === "projects") {
-    renderProjectsPage();
-  } else if (page === "hotels" || page === "villas" || page === "plots" || page === "houses") {
-    renderCategoryPage(page);
-  } else if (page === "sindu-villas") {
-    renderSinduVillasPage();
-  } else if (page === "contact") {
-    renderContactPage();
-  }
+  renderPageById(document.body.dataset.page);
+  initSoftRouter();
 })();
