@@ -156,53 +156,173 @@ img {
 }
 
 /* Buttons & Links */
+.btn,
+.filter-btn,
+.footer-top-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  --bx: 50%;
+}
+
+.btn > *,
+.filter-btn > *,
+.footer-top-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.btn::before,
+.filter-btn::before,
+.footer-top-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120px circle at var(--bx, 50%) 50%, rgba(255, 250, 224, 0.34), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn:hover::before,
+.filter-btn:hover::before,
+.footer-top-btn:hover::before {
+  opacity: 1;
+}
+
+.btn::after,
+.filter-btn::after,
+.footer-top-btn::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  width: 44%;
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 30%,
+    rgba(255, 249, 218, 0.65) 50%,
+    rgba(255, 255, 255, 0.14) 70%,
+    transparent 100%
+  );
+  transform: translate3d(-175%, 0, 0) skewX(-22deg);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.btn:hover::after,
+.btn:focus-visible::after,
+.filter-btn:hover::after,
+.filter-btn:focus-visible::after,
+.footer-top-btn:hover::after,
+.footer-top-btn:focus-visible::after {
+  transform: translate3d(340%, 0, 0) skewX(-22deg);
+}
+
+.is-slicing::after {
+  animation: jimBtnSlice 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes jimBtnSlice {
+  0% {
+    transform: translate3d(-175%, 0, 0) skewX(-22deg);
+  }
+  100% {
+    transform: translate3d(360%, 0, 0) skewX(-22deg);
+  }
+}
+
 .btn {
-  display: inline-block;
-  border-radius: 3px;
-  padding: 14px 24px;
+  padding: 14px 28px;
   font-size: 11px;
   letter-spacing: 0.11em;
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
-  transition: transform 0.25s, background 0.25s, color 0.25s;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s ease,
+    color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
 .btn:hover {
   transform: translateY(-2px);
 }
 
+.btn:active,
+.filter-btn:active,
+.footer-top-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
 .btn-gold {
-  background: var(--gold);
+  background: linear-gradient(135deg, #dcc082 0%, var(--gold) 55%, #b4904b 100%);
   color: var(--green);
-  border: 1px solid var(--gold);
+  border: 1px solid rgba(255, 240, 184, 0.5);
+  animation: jimGoldBreath 3.8s ease-in-out infinite;
 }
 
 .btn-gold:hover {
-  background: var(--gold-hover);
+  background: linear-gradient(135deg, #e7cc90 0%, var(--gold-hover) 55%, #c8a661 100%);
   color: var(--green);
+  box-shadow: 0 12px 32px rgba(198, 166, 103, 0.56), 0 0 24px rgba(241, 215, 146, 0.42);
 }
 
 .btn-outline-light {
-  background: transparent;
-  border: 1px solid #fff9;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.58);
   color: #fff;
 }
 
 .btn-outline-light:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--gold);
   color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), 0 0 16px rgba(198, 166, 103, 0.22);
 }
 
 .btn-darkgreen {
-  background: var(--green);
+  background: linear-gradient(135deg, #173a2e 0%, var(--green) 60%, #0b1e17 100%);
   color: #fff;
-  border: 1px solid var(--green);
+  border: 1px solid rgba(198, 166, 103, 0.4);
+  animation: jimEmeraldBreath 4s ease-in-out infinite;
 }
 
 .btn-darkgreen:hover {
-  background: var(--green-hover);
+  background: linear-gradient(135deg, #214e3e 0%, var(--green-hover) 60%, #102820 100%);
   color: #fff;
+  border-color: var(--gold);
+  box-shadow: 0 12px 30px rgba(16, 40, 32, 0.36), 0 0 20px rgba(198, 166, 103, 0.32);
+}
+
+@keyframes jimGoldBreath {
+  0%, 100% {
+    box-shadow: 0 6px 18px rgba(198, 166, 103, 0.24), 0 0 0 0 rgba(225, 197, 137, 0.22);
+  }
+  50% {
+    box-shadow: 0 10px 30px rgba(198, 166, 103, 0.52), 0 0 22px 2px rgba(241, 215, 146, 0.36);
+  }
+}
+
+@keyframes jimEmeraldBreath {
+  0%, 100% {
+    box-shadow: 0 6px 18px rgba(16, 40, 32, 0.2), 0 0 0 0 rgba(198, 166, 103, 0.14);
+  }
+  50% {
+    box-shadow: 0 10px 28px rgba(16, 40, 32, 0.34), 0 0 18px 2px rgba(198, 166, 103, 0.3);
+  }
 }
 
 .text-link {

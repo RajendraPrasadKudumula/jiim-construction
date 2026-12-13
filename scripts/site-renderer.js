@@ -1590,10 +1590,63 @@
     });
   }
 
+  function initButtonEffects() {
+    const BUTTON_SELECTOR = ".btn, .filter-btn, .footer-top-btn";
+    let rafId = 0;
+    let activeBtn = null;
+    let nextBx = "50%";
+
+    const commitGlint = () => {
+      rafId = 0;
+      if (activeBtn) {
+        activeBtn.style.setProperty("--bx", nextBx);
+      }
+    };
+
+    const triggerSlice = (btn) => {
+      if (!btn) return;
+      btn.classList.remove("is-slicing");
+      void btn.offsetWidth;
+      btn.classList.add("is-slicing");
+    };
+
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!(e.target instanceof Element)) return;
+        const btn = e.target.closest(BUTTON_SELECTOR);
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        if (!rect.width) return;
+        activeBtn = btn;
+        nextBx = `${Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)).toFixed(1)}%`;
+        if (!rafId) rafId = window.requestAnimationFrame(commitGlint);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!(e.target instanceof Element)) return;
+        const btn = e.target.closest(BUTTON_SELECTOR);
+        if (btn) triggerSlice(btn);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("animationend", (e) => {
+      if (e.animationName === "jimBtnSlice" && e.target instanceof Element) {
+        e.target.classList.remove("is-slicing");
+      }
+    });
+  }
+
   // Initialize shared chrome + current page content
   renderHeader();
   renderCta();
   renderFooter();
   renderPageById(document.body.dataset.page);
   initSoftRouter();
+  initButtonEffects();
 })();

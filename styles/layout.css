@@ -573,16 +573,12 @@ main.is-entering > section:not(.inner-hero):not(.jim-video-hero) {
 }
 
 .navbar .nav-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 11px 16px;
+  padding: 11px 20px;
   font-size: 10.5px;
   letter-spacing: 0.09em;
-  border-radius: 5px;
+  border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(198, 166, 103, 0.18);
 }
 
 .navbar .nav-cta:active {
@@ -1032,30 +1028,12 @@ main.is-entering > section:not(.inner-hero):not(.jim-video-hero) {
 }
 
 .cta .btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
   margin: 6px;
 }
 
 .btn-interactive:hover .roll-track,
 .btn-interactive:focus-visible .roll-track {
   transform: translate3d(0, -50%, 0);
-}
-
-.cta .btn-gold::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.38) 50%, transparent 75%);
-  transform: translateX(-110%);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cta .btn-gold:hover::after {
-  transform: translateX(110%);
 }
 
 /* Interactive Architectural Footer */

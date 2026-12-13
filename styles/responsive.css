@@ -90,7 +90,7 @@
   .navbar-collapse.show {
     max-height: 640px;
     opacity: 1;
-    padding: 16px 0 20px;
+    padding: 16px 10px 24px;
     border-top-color: rgba(198, 166, 103, 0.18);
   }
 
@@ -462,7 +462,11 @@
   }
 
   .cta.is-revealed .cta-backdrop,
-  .footer-marquee-track {
+  .footer-marquee-track,
+  .btn-gold,
+  .btn-darkgreen,
+  .filter-btn.active,
+  .is-slicing::after {
     animation: none !important;
   }
 

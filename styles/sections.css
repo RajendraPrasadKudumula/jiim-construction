@@ -737,21 +737,29 @@
 }
 
 .filter-btn {
-  border: 1px solid #d5ded5;
+  border: 1px solid rgba(16, 40, 32, 0.18);
   background: #fff;
   color: var(--green);
-  padding: 12px 18px;
+  padding: 11px 22px;
   font-size: 12px;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.filter-btn.active,
 .filter-btn:hover {
   background: var(--green);
+  border-color: var(--gold);
   color: #fff;
+  transform: translateY(-1px);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #173a2e 0%, var(--green) 100%);
+  border-color: rgba(198, 166, 103, 0.55);
+  color: #fff;
+  animation: jimEmeraldBreath 4s ease-in-out infinite;
 }
 
 /* Contact Page & Forms */
