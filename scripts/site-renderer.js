@@ -44,6 +44,26 @@
     contact: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
   };
 
+  const PORTFOLIO_SUB_IDS = new Set(["projects", "hotels", "villas", "plots", "houses", "sindu-villas"]);
+  const PORTFOLIO_CARDS = {
+    hotels: {
+      subtitle: "Hospitality & stays",
+      image: "assets/images/projects/hospitality.jpg"
+    },
+    villas: {
+      subtitle: "Featuring Sindu Villas",
+      image: "assets/images/projects/luxury-villas.jpg"
+    },
+    plots: {
+      subtitle: "Planned land parcels",
+      image: "assets/images/projects/residential-plots.jpg"
+    },
+    houses: {
+      subtitle: "Custom homes",
+      image: "assets/images/projects/residential-houses.jpg"
+    }
+  };
+
   function getStoredJson(key) {
     try {
       const raw = sessionStorage.getItem(key);
@@ -65,11 +85,65 @@
     if (!header || !settings) return;
 
     const activePage = document.body.dataset.page || "";
-    const navItemsHtml = settings.navigation
-      .map((item) => {
-        const isActive = item.id === activePage;
+    const activeTopId = PORTFOLIO_SUB_IDS.has(activePage) ? "projects" : activePage;
+    const topNavItems = settings.navigation.filter((item) => !PORTFOLIO_CARDS[item.id]);
+    const subNavItems = settings.navigation.filter((item) => Boolean(PORTFOLIO_CARDS[item.id]));
+
+    const subCardsHtml = subNavItems
+      .map((sub, idx) => {
+        const meta = PORTFOLIO_CARDS[sub.id];
+        const isSubActive = sub.id === activePage;
+        return `
+          <a class="nav-mega-card${isSubActive ? " is-active" : ""}" style="--mega-i:${idx}" data-sub-nav-id="${escapeHtml(sub.id)}" href="${resolvePath(sub.url)}">
+            <span class="nav-mega-thumb">
+              <img src="${resolvePath(meta.image)}" alt="${escapeHtml(sub.label)}" width="52" height="52" loading="eager">
+            </span>
+            <span class="nav-mega-meta">
+              <strong>${escapeHtml(sub.label)}</strong>
+              <small>${escapeHtml(meta.subtitle)}</small>
+            </span>
+          </a>
+        `;
+      })
+      .join("");
+
+    const navItemsHtml = topNavItems
+      .map((item, idx) => {
+        const isActive = item.id === activeTopId;
         const iconSvg = NAV_ICONS[item.id] || "";
-        return `<li class="nav-item"><a class="nav-link${isActive ? " active" : ""}" data-nav-id="${escapeHtml(item.id)}" href="${resolvePath(item.url)}"${isActive ? ' aria-current="page"' : ""}>${iconSvg}<span class="nav-label">${escapeHtml(item.label)}</span></a></li>`;
+        const labelHtml = buildRollLabelHtml(item.label);
+
+        if (item.id === "projects") {
+          return `
+            <li class="nav-item nav-item--has-menu" id="projectsNavItem" style="--nav-i:${idx}">
+              <a class="nav-link${isActive ? " active" : ""}" data-nav-id="projects" href="${resolvePath(item.url)}" aria-label="${escapeHtml(item.label)}" aria-haspopup="true" aria-expanded="false"${isActive ? ' aria-current="page"' : ""}>
+                ${iconSvg}${labelHtml}<span class="nav-caret" aria-hidden="true">▾</span>
+              </a>
+              <div class="nav-mega-drawer" id="projectsMegaDrawer" role="region" aria-label="Developments Portfolio">
+                <div class="nav-mega-header">
+                  <span>PORTFOLIO · TIRUPATI</span>
+                  <a class="nav-mega-all${activePage === "projects" ? " is-active" : ""}" data-sub-nav-id="projects" href="${resolvePath(item.url)}">All Projects ↗</a>
+                </div>
+                <div class="nav-mega-grid">
+                  ${subCardsHtml}
+                </div>
+                <a class="nav-mega-featured${activePage === "sindu-villas" ? " is-active" : ""}" data-sub-nav-id="sindu-villas" href="${resolvePath("pages/sindu-villas.html")}">
+                  <span class="nav-mega-badge">FEATURED</span>
+                  <span class="nav-mega-featured-copy"><strong>Sindu Villas</strong> · 4BHK Podium Villas, Tirupati</span>
+                  <span class="nav-mega-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </li>
+          `;
+        }
+
+        return `
+          <li class="nav-item" style="--nav-i:${idx}">
+            <a class="nav-link${isActive ? " active" : ""}" data-nav-id="${escapeHtml(item.id)}" href="${resolvePath(item.url)}" aria-label="${escapeHtml(item.label)}"${isActive ? ' aria-current="page"' : ""}>
+              ${iconSvg}${labelHtml}
+            </a>
+          </li>
+        `;
       })
       .join("");
 
@@ -92,13 +166,16 @@
             <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
             ${navItemsHtml}
           </ul>
-          <a href="${resolvePath(settings.headerButton.url)}" class="btn btn-gold nav-cta">
-            <span>${escapeHtml(settings.headerButton.label)}</span>
-            <span class="nav-cta-arrow" aria-hidden="true">↗</span>
-          </a>
+          <div class="nav-drawer-footer">
+            <a href="${resolvePath(settings.headerButton.url)}" class="btn btn-gold nav-cta" aria-label="${escapeHtml(settings.headerButton.label)}">
+              ${buildRollLabelHtml(settings.headerButton.label)}
+              <span class="nav-cta-arrow" aria-hidden="true">↗</span>
+            </a>
+            <div class="nav-drawer-meta" aria-hidden="true">Tirupati, Andhra Pradesh · Designing Dreams &amp; Building Legacies</div>
+          </div>
         </div>
+        <span class="header-scroll-progress" id="headerScrollProgress" aria-hidden="true"></span>
       </nav>
-      <span class="header-scroll-progress" id="headerScrollProgress" aria-hidden="true"></span>
     `;
 
     initHeaderBehavior(header);
@@ -109,37 +186,106 @@
   function initHeaderBehavior(header) {
     const toggler = document.getElementById("navToggler");
     const navCollapse = document.getElementById("mainNav");
+    const projectsItem = document.getElementById("projectsNavItem");
+    const projectsTrigger = projectsItem ? projectsItem.querySelector('.nav-link[data-nav-id="projects"]') : null;
+    let megaCloseTimer = 0;
+
+    const setMegaOpen = (open) => {
+      if (!projectsItem) return;
+      clearTimeout(megaCloseTimer);
+      projectsItem.classList.toggle("is-open", open);
+      if (projectsTrigger) {
+        projectsTrigger.setAttribute("aria-expanded", String(open));
+      }
+    };
 
     const closeMenu = () => {
-      if (!toggler || !navCollapse) return;
-      navCollapse.classList.remove("show");
-      toggler.setAttribute("aria-expanded", "false");
+      setMegaOpen(false);
+      if (toggler && navCollapse) {
+        navCollapse.classList.remove("show");
+        toggler.setAttribute("aria-expanded", "false");
+      }
+      header.classList.remove("is-menu-open");
+      document.body.classList.remove("nav-drawer-open");
     };
     window.__jimCloseMenu = closeMenu;
+
+    if (projectsItem) {
+      projectsItem.addEventListener("pointerenter", () => {
+        if (window.innerWidth <= 991) return;
+        setMegaOpen(true);
+      });
+
+      projectsItem.addEventListener("pointerleave", () => {
+        if (window.innerWidth <= 991) return;
+        megaCloseTimer = setTimeout(() => setMegaOpen(false), 120);
+      });
+
+      projectsItem.addEventListener("focusin", () => {
+        if (window.innerWidth <= 991) return;
+        setMegaOpen(true);
+      });
+
+      projectsItem.addEventListener("focusout", (e) => {
+        if (window.innerWidth <= 991) return;
+        if (!projectsItem.contains(e.relatedTarget)) {
+          setMegaOpen(false);
+        }
+      });
+    }
 
     if (toggler && navCollapse) {
       toggler.addEventListener("click", () => {
         const isOpen = navCollapse.classList.toggle("show");
         toggler.setAttribute("aria-expanded", String(isOpen));
+        header.classList.toggle("is-menu-open", isOpen);
+        document.body.classList.toggle("nav-drawer-open", isOpen);
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && navCollapse.classList.contains("show")) {
-          closeMenu();
-          toggler.focus();
+        if (e.key === "Escape") {
+          setMegaOpen(false);
+          if (navCollapse.classList.contains("show")) {
+            closeMenu();
+            toggler.focus();
+          }
         }
       });
 
       document.addEventListener("click", (e) => {
+        if (!(e.target instanceof Element)) return;
+        if (projectsItem && projectsItem.classList.contains("is-open") && !projectsItem.contains(e.target)) {
+          setMegaOpen(false);
+        }
         if (navCollapse.classList.contains("show") && !header.contains(e.target)) {
           closeMenu();
         }
       });
+
+      window.addEventListener(
+        "resize",
+        () => {
+          if (window.innerWidth > 991 && navCollapse.classList.contains("show")) {
+            closeMenu();
+          }
+        },
+        { passive: true }
+      );
     }
 
     const progressBar = document.getElementById("headerScrollProgress");
+    let wasScrolled = false;
     const onScroll = () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 14);
+      const scrolled = window.scrollY > 18;
+      header.classList.toggle("is-scrolled", scrolled);
+      if (scrolled !== wasScrolled) {
+        wasScrolled = scrolled;
+        setTimeout(() => {
+          if (typeof window.__jimRefreshIndicator === "function") {
+            window.__jimRefreshIndicator(true);
+          }
+        }, 320);
+      }
       if (progressBar) {
         const scrollable = document.documentElement.scrollHeight - window.innerHeight;
         const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
@@ -194,7 +340,7 @@
     } catch (_) {}
 
     const syncToActive = (animateFromPrevious) => {
-      if (window.innerWidth <= 1199 || !activeLink) {
+      if (window.innerWidth <= 991 || !activeLink) {
         indicator.classList.remove("is-visible");
         return;
       }
@@ -210,11 +356,18 @@
       }
     };
 
+    window.__jimRefreshIndicator = (instant) => {
+      if (!isHovering && window.innerWidth > 991 && activeLink) {
+        moveIndicator(measureLink(activeLink), false, Boolean(instant));
+      }
+    };
+
     window.__jimSyncNav = (pageId) => {
+      const topId = PORTFOLIO_SUB_IDS.has(pageId) ? "projects" : pageId;
       links = Array.from(navList.querySelectorAll(".nav-link"));
       activeLink = null;
       links.forEach((link) => {
-        const match = link.dataset.navId === pageId;
+        const match = link.dataset.navId === topId;
         link.classList.toggle("active", match);
         if (match) {
           link.setAttribute("aria-current", "page");
@@ -223,8 +376,13 @@
           link.removeAttribute("aria-current");
         }
       });
+
+      document.querySelectorAll("[data-sub-nav-id]").forEach((el) => {
+        el.classList.toggle("is-active", el.dataset.subNavId === pageId);
+      });
+
       isHovering = false;
-      if (window.innerWidth <= 1199 || !activeLink) {
+      if (window.innerWidth <= 991 || !activeLink) {
         indicator.classList.remove("is-visible");
         return;
       }
@@ -235,14 +393,14 @@
 
     links.forEach((link) => {
       link.addEventListener("pointerenter", () => {
-        if (window.innerWidth <= 1199) return;
+        if (window.innerWidth <= 991) return;
         isHovering = true;
         const m = measureLink(link);
         moveIndicator(m, !link.classList.contains("active"), false);
       });
 
       link.addEventListener("focus", () => {
-        if (window.innerWidth <= 1199) return;
+        if (window.innerWidth <= 991) return;
         const m = measureLink(link);
         moveIndicator(m, !link.classList.contains("active"), false);
       });
@@ -257,7 +415,7 @@
 
     navList.addEventListener("pointerleave", () => {
       isHovering = false;
-      if (window.innerWidth <= 1199) return;
+      if (window.innerWidth <= 991) return;
       if (activeLink) {
         moveIndicator(measureLink(activeLink), false, false);
       } else {
@@ -267,7 +425,7 @@
 
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(() => {
-        if (!isHovering && window.innerWidth > 1199 && activeLink) {
+        if (!isHovering && window.innerWidth > 991 && activeLink) {
           moveIndicator(measureLink(activeLink), false, true);
         }
       });
@@ -278,7 +436,7 @@
     window.addEventListener(
       "resize",
       () => {
-        if (window.innerWidth <= 1199) {
+        if (window.innerWidth <= 991) {
           indicator.classList.remove("is-visible");
           return;
         }
@@ -287,9 +445,9 @@
       { passive: true }
     );
 
-      if (document.fonts && document.fonts.ready) {
+    if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!isHovering && window.innerWidth > 1199 && activeLink) {
+        if (!isHovering && window.innerWidth > 991 && activeLink) {
           moveIndicator(measureLink(activeLink), false, true);
         }
       });

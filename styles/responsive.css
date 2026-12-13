@@ -2,10 +2,10 @@
  * RESPONSIVE STYLES — Tablet & Mobile Adjustments
  * ============================================================================ */
 
-@media (max-width: 1360px) {
+@media (max-width: 1240px) and (min-width: 992px) {
   .navbar {
     padding: 6px 1.25rem;
-    gap: 10px;
+    gap: 12px;
   }
 
   .navbar-brand {
@@ -18,48 +18,72 @@
   }
 
   .navbar .nav-link {
-    padding: 8px 8px;
-    font-size: 10px;
-    letter-spacing: 0.05em;
+    padding: 9px 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.055em;
   }
 
   .navbar .nav-cta {
-    padding: 10px 13px;
+    padding: 10px 16px;
     font-size: 10px;
-  }
-}
-
-@media (max-width: 1279px) and (min-width: 1200px) {
-  .navbar {
-    padding: 6px 1rem;
-    gap: 8px;
-  }
-
-  .brand-mark {
-    width: 66px;
-    height: 52px;
-  }
-
-  .navbar-brand {
-    font-size: 13.5px;
-    gap: 8px;
-  }
-
-  .navbar .nav-link {
-    padding: 8px 6.5px;
-    font-size: 9.8px;
-    gap: 4px;
-  }
-
-  .navbar .nav-cta {
-    padding: 9px 11px;
-    font-size: 9.8px;
   }
 }
 
 @media (max-width: 1199px) {
+  .cards-grid,
+  .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  body.nav-drawer-open {
+    overflow: hidden;
+  }
+
+  .site-header {
+    height: auto;
+    min-height: 74px;
+  }
+
+  .site-header.is-scrolled {
+    background: rgba(11, 29, 22, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(198, 166, 103, 0.26);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    pointer-events: auto;
+  }
+
+  .site-header.is-scrolled .navbar {
+    max-width: 100%;
+    min-height: 68px;
+    padding: 6px 1rem;
+    border-radius: 0;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+    backdrop-filter: none;
+  }
+
+  .site-header.is-scrolled .header-scroll-progress {
+    left: 0;
+    right: 0;
+  }
+
+  .site-header.is-menu-open,
+  .site-header.is-menu-open .navbar {
+    background: rgba(11, 30, 23, 0.99);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transform: none;
+    pointer-events: auto;
+  }
+
   .navbar {
     flex-wrap: wrap;
+    min-height: 72px;
     padding: 6px 1rem;
     gap: 8px;
   }
@@ -69,69 +93,161 @@
     flex-shrink: 0;
   }
 
+  /* Emerald Curtain Mobile Drawer */
   .navbar-collapse {
-    display: flex;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: 100%;
+    height: 100dvh;
+    min-height: 100vh;
+    z-index: 101;
+    display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: stretch;
+    gap: 12px;
     margin-left: 0;
-    max-height: 0;
+    padding: 84px 18px 22px;
+    overflow-y: auto;
+    background: linear-gradient(165deg, rgba(11, 30, 23, 0.98) 0%, rgba(7, 19, 15, 0.99) 100%);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     opacity: 0;
-    overflow: hidden;
-    padding: 0;
-    border-top: 1px solid transparent;
+    visibility: hidden;
+    transform: translate3d(0, -14px, 0);
+    pointer-events: none;
     transition:
-      max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.26s ease,
-      padding 0.3s ease,
-      border-color 0.3s ease;
+      opacity 0.34s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.4s;
   }
 
   .navbar-collapse.show {
-    max-height: 640px;
     opacity: 1;
-    padding: 16px 10px 24px;
-    border-top-color: rgba(198, 166, 103, 0.18);
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    transition:
+      opacity 0.34s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
   }
 
   .navbar-nav {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    gap: 4px;
+    gap: 2px;
     padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
   }
 
   .nav-indicator {
     display: none;
   }
 
+  .nav-item {
+    border-bottom: 1px solid rgba(198, 166, 103, 0.14);
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 0.36s ease,
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navbar-collapse.show .nav-item {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: calc(var(--nav-i, 0) * 55ms + 70ms);
+  }
+
+  .nav-caret {
+    display: none;
+  }
+
   .navbar .nav-link {
     width: 100%;
     min-height: 44px;
-    padding: 11px 14px;
-    font-size: 12px;
-    border-left: 3px solid transparent;
-    border-radius: 6px;
+    padding: 10px 10px;
+    font-size: 12.5px;
+    letter-spacing: 0.12em;
+    border-radius: 10px;
   }
 
   .navbar .nav-link.active {
-    background: rgba(198, 166, 103, 0.12);
-    border-left-color: var(--gold);
+    color: var(--gold);
+    background: rgba(198, 166, 103, 0.1);
+  }
+
+  /* Inline Portfolio Category Grid inside Curtain */
+  .nav-mega-drawer {
+    position: static;
+    width: 100%;
+    margin: 4px 0 12px;
+    padding: 12px;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: none;
+  }
+
+  .nav-mega-drawer::before {
+    display: none;
+  }
+
+  .nav-mega-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .nav-mega-thumb {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-mega-card {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .nav-mega-meta strong {
+    font-size: 11px;
+  }
+
+  .nav-mega-meta small {
+    font-size: 9.5px;
+  }
+
+  .nav-drawer-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(198, 166, 103, 0.2);
   }
 
   .navbar .nav-cta {
     width: 100%;
     justify-content: center;
-    margin-top: 12px;
-    min-height: 46px;
+    min-height: 48px;
   }
 
-  .cards-grid,
-  .projects-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .nav-drawer-meta {
+    display: block;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(212, 222, 215, 0.62);
   }
-}
 
 @media (max-width: 991px) {
   .split-grid,
