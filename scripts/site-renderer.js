@@ -72,7 +72,7 @@
       <nav class="navbar container-fluid" aria-label="Main navigation">
         <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
           <span class="brand-mark">
-            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="72" height="56">
+            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="72" height="54">
           </span>
           <span class="brand-wordmark">
             ${escapeHtml(settings.brand.nameFirst)} <b>${escapeHtml(settings.brand.nameSecond)}</b>
@@ -97,7 +97,6 @@
 
     initHeaderBehavior(header);
     initNavIndicator();
-    initIntroAnimation(header, settings);
   }
 
   function initHeaderBehavior(header) {
@@ -253,18 +252,12 @@
       { passive: true }
     );
 
-    if (document.fonts && document.fonts.ready) {
+      if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (!isHovering && window.innerWidth > 1199 && activeLink) {
           moveIndicator(measureLink(activeLink), false, true);
         }
       });
-    }
-  }
-
-  function initIntroAnimation(header, settings) {
-    if (typeof window.initCanvasPreloader === "function") {
-      window.initCanvasPreloader(header, settings);
     }
   }
 
