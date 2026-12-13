@@ -289,27 +289,15 @@
     margin: 6px auto;
   }
 
-  .jim-brand .brand-stage-bar {
-    gap: 8px;
+  .jim-brand .brand-stage-viewport {
+    padding: 16px 14px;
+    border-radius: 18px;
   }
 
-  .jim-brand .brand-stage-steps {
-    gap: 5px;
-  }
-
-  .jim-brand .brand-step-btn {
-    padding: 5px 8px;
-    font-size: 0.66rem;
-    letter-spacing: 0.05em;
-  }
-
-  .jim-brand .brand-stage-counter {
-    font-size: 0.68rem;
-  }
-
-  .jim-brand .brand-slide {
+  .jim-brand .brand-slide,
+  .jim-brand .brand-slide--reverse {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 14px;
   }
 
   .jim-brand .brand-slide--reverse .brand-visual,
@@ -320,77 +308,69 @@
 
   .jim-brand .brand-slide:not(.is-active) .brand-visual,
   .jim-brand .brand-slide.brand-slide--reverse:not(.is-active) .brand-visual {
-    transform: translate3d(0, 14px, 0) scale(0.97);
+    transform: translate3d(0, 12px, 0) scale(0.95);
   }
 
   .jim-brand .brand-slide:not(.is-active) .brand-copy,
   .jim-brand .brand-slide.brand-slide--reverse:not(.is-active) .brand-copy {
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
 
   .jim-brand .brand-visual {
-    min-height: 168px;
+    min-height: 146px;
     padding: 12px;
   }
 
   .jim-brand .brand-logo {
-    width: min(145px, 100%);
-    max-height: 145px;
+    width: min(124px, 100%);
+    max-height: 124px;
   }
 
   .jim-brand .brand-tile {
-    padding: 10px 6px;
+    padding: 8px 6px;
   }
 
   .jim-brand .brand-tile img {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .jim-brand .brand-tile strong {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
   }
 
   .jim-brand .brand-visual--spirit img {
-    width: 44px;
+    width: 38px;
   }
 
   .jim-brand .brand-visual--promise img {
-    width: 62px;
+    width: 54px;
   }
 
   .jim-brand .brand-visual--promise {
-    min-height: 168px;
+    min-height: 146px;
   }
 
   .jim-brand .brand-copy h3 {
-    font-size: 1.38rem;
-    margin-bottom: 10px;
+    font-size: 1.28rem;
+    margin-bottom: 8px;
   }
 
   .jim-brand .brand-copy p,
   .jim-brand .brand-palette-notes li,
   .jim-brand .brand-values li {
-    font-size: 0.9rem;
-    line-height: 1.55;
+    font-size: 0.86rem;
+    line-height: 1.5;
   }
 
   .jim-brand .brand-signoff {
-    font-size: 0.68rem;
-    max-width: 260px;
-    margin: 14px auto 0;
-    padding-top: 12px;
+    font-size: 0.64rem;
+    max-width: 240px;
+    margin: 12px auto 0;
+    padding-top: 8px;
   }
 }
 
 @media (max-width: 420px) {
-  .jim-brand .brand-step-label {
-    display: none;
-  }
-
-  .jim-brand .brand-step-btn {
-    padding: 6px 11px;
-  }
-
   .jim-brand .brand-visual--palette,
   .jim-brand .brand-visual--spirit,
   .jim-brand .brand-visual--promise {
