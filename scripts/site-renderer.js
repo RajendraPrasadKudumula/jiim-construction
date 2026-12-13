@@ -72,7 +72,7 @@
       <nav class="navbar container-fluid" aria-label="Main navigation">
         <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
           <span class="brand-mark">
-            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="72" height="54">
+            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="82" height="65">
           </span>
           <span class="brand-wordmark">
             ${escapeHtml(settings.brand.nameFirst)} <b>${escapeHtml(settings.brand.nameSecond)}</b>
@@ -287,70 +287,35 @@
     preloader.className = "jim-preloader";
     preloader.id = "jimPreloader";
     preloader.setAttribute("aria-hidden", "true");
+    const logoSrc = resolvePath(settings.brand.logo);
     preloader.innerHTML = `
       <div class="jim-preloader-backdrop"></div>
       <div class="jim-preloader-stage">
-        <svg class="jim-preloader-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" aria-hidden="true">
-          <defs>
-            <linearGradient id="preloaderGold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff0a0"/>
-              <stop offset=".28" stop-color="#e7a927"/>
-              <stop offset=".55" stop-color="#ffdc65"/>
-              <stop offset="1" stop-color="#a9680b"/>
-            </linearGradient>
-            <linearGradient id="preloaderGreen" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#003b2d"/>
-              <stop offset="1" stop-color="#001c17"/>
-            </linearGradient>
-            <linearGradient id="preloaderSheen" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#fff5c8" stop-opacity="0"/>
-              <stop offset="0.5" stop-color="#fff5c8" stop-opacity="0.32"/>
-              <stop offset="1" stop-color="#fff5c8" stop-opacity="0"/>
-            </linearGradient>
-            <clipPath id="preloaderClip">
-              <rect x="20" y="20" width="920" height="680"/>
-            </clipPath>
-          </defs>
-
-          <!-- Stage 1: Golden Border Draws Around Box First -->
-          <rect class="jim-svg-bg" width="960" height="720" fill="#000"/>
-          <rect class="jim-svg-border-draw" x="27.5" y="27.5" width="905" height="665" fill="none" stroke="url(#preloaderGold)" stroke-width="15"/>
-          <rect class="jim-svg-border-trim" x="20" y="20" width="920" height="680" fill="none" stroke="#9d690f" stroke-width="3"/>
-
-          <!-- Stage 2: Green Plaque Background & Architecture -->
-          <rect class="jim-svg-plaque" x="35" y="35" width="890" height="650" fill="url(#preloaderGreen)" stroke="#f6cb52" stroke-width="2"/>
-          <rect class="jim-svg-plaque" x="40" y="40" width="880" height="640" fill="none" stroke="#76500d" stroke-width="1"/>
-
-          <g fill="none" stroke="#15934d" stroke-width="8" stroke-linejoin="miter">
-            <path class="jim-svg-arch" style="--arch-delay: 1.05s" d="M430 405 V110 L485 62 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 1.15s" d="M405 405 V240 L455 200 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 1.25s" d="M510 405 V150 L555 185 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 1.35s" d="M580 405 V250 L625 285 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 1.43s" d="M390 405 V275 L420 250"/>
-          </g>
-
-          <!-- Stage 3: Inside Gold Wings & Curved Underline -->
-          <g fill="url(#preloaderGold)" stroke="#f2bb35" stroke-width="1.5">
-            <path class="jim-svg-wing" style="--wing-delay: 1.54s" d="M500 405 C476 353 416 327 376 281 C346 247 345 200 350 169 C365 220 407 244 449 276 C484 304 503 345 500 405Z"/>
-            <path class="jim-svg-wing" style="--wing-delay: 1.64s" d="M495 405 C448 374 388 369 359 326 C344 304 340 275 343 242 C366 290 412 307 455 334 C477 351 493 378 495 405Z"/>
-            <path class="jim-svg-wing" style="--wing-delay: 1.74s" d="M495 405 C456 390 401 386 376 354 C367 342 362 329 360 314 C391 350 447 355 495 405Z"/>
-            <path class="jim-svg-wing" style="--wing-delay: 1.82s" d="M505 405 C540 390 549 348 574 321 C589 306 605 299 619 296 C585 330 574 389 505 405Z"/>
-          </g>
-          <path class="jim-svg-underline" d="M315 446 Q500 390 685 446" fill="none" stroke="url(#preloaderGold)" stroke-width="5"/>
-
-          <!-- Stage 4: Name (JIM / DEVELOPERS) & Decorative Rules -->
-          <text class="jim-svg-name" x="500" y="580" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="164" letter-spacing="15" fill="url(#preloaderGold)" stroke="#9c650e" stroke-width="1">JIM</text>
-          <g class="jim-svg-sub" fill="url(#preloaderGold)" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="8">
-            <text x="500" y="640" text-anchor="middle">DEVELOPERS</text>
-          </g>
-          <path class="jim-svg-rule" d="M145 623 H218" stroke="url(#preloaderGold)" stroke-width="3"/>
-          <path class="jim-svg-rule" d="M855 623 H782" stroke="url(#preloaderGold)" stroke-width="3"/>
-
-          <!-- Subtle Diagonal Metallic Sheen -->
-          <g clip-path="url(#preloaderClip)">
-            <rect class="jim-svg-sheen" x="0" y="-120" width="240" height="960" transform="skewX(-18)" fill="url(#preloaderSheen)"/>
-          </g>
-        </svg>
+        <div class="jim-preloader-logo">
+          <!-- Stage 2: Deep green plaque fill -->
+          <div class="jim-preloader-plaque-bg"></div>
+          <!-- Stage 2: Towers & upper plaque -->
+          <img class="jim-preloader-layer jim-layer-towers" src="${logoSrc}" alt="">
+          <!-- Stage 3: Sweeping wings & arc -->
+          <img class="jim-preloader-layer jim-layer-wings" src="${logoSrc}" alt="">
+          <!-- Stage 4: Full emblem + JIM DEVELOPERS text -->
+          <img class="jim-preloader-layer jim-layer-text" src="${logoSrc}" alt="">
+          <!-- Stage 1: Golden border draws first around exact plaque bounds -->
+          <svg class="jim-preloader-border-svg" viewBox="0 0 692 504" aria-hidden="true">
+            <defs>
+              <linearGradient id="preloaderBorderGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff0a0"/>
+                <stop offset="30%" stop-color="#e7a927"/>
+                <stop offset="60%" stop-color="#ffdc65"/>
+                <stop offset="100%" stop-color="#a9680b"/>
+              </linearGradient>
+            </defs>
+            <rect class="jim-svg-border-draw" x="4" y="4" width="684" height="496" fill="none" stroke="url(#preloaderBorderGold)" stroke-width="8"/>
+          </svg>
+          <div class="jim-preloader-sheen-wrap">
+            <div class="jim-preloader-sheen"></div>
+          </div>
+        </div>
         <div class="jim-preloader-caption">
           <span class="jim-preloader-title">${escapeHtml(settings.brand.nameFirst)} ${escapeHtml(settings.brand.nameSecond)}</span>
           <span class="jim-preloader-tagline">
@@ -370,12 +335,16 @@
 
     const introLogo = preloader.querySelector(".jim-preloader-logo");
     const minShowcaseDelay = new Promise((resolve) => setTimeout(resolve, 3350));
+    const mainImg = preloader.querySelector(".jim-layer-text");
+    const logoReady = mainImg && mainImg.decode
+      ? Promise.race([mainImg.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 500))])
+      : Promise.resolve();
     const domReady =
       document.readyState === "complete" || document.readyState === "interactive"
         ? Promise.resolve()
         : new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
 
-    Promise.all([domReady, minShowcaseDelay]).then(() => {
+    Promise.all([domReady, logoReady, minShowcaseDelay]).then(() => {
       if (!document.body.contains(preloader) || !introLogo) return;
 
       const fromRect = introLogo.getBoundingClientRect();

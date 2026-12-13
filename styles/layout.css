@@ -42,8 +42,8 @@
 
 .jim-preloader-logo {
   position: relative;
-  width: 288px;
-  height: 216px;
+  width: 360px;
+  height: 288px;
   display: block;
   transform-origin: center center;
   filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.6));
@@ -54,69 +54,95 @@
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
 }
 
-/* Stage 1: Golden Border Draws Around Frame First (slower, clearly visible) */
+.jim-preloader-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Stage 1: Golden Border Draws Around Exact Plaque Bounds First */
+.jim-preloader-border-svg {
+  position: absolute;
+  left: 15.32%;
+  top: 17.82%;
+  width: 69.19%;
+  height: 64.25%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+
 .jim-svg-border-draw {
-  stroke-dasharray: 3140;
-  stroke-dashoffset: 3140;
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
   animation: jimDrawStroke 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
 }
 
-.jim-svg-border-trim {
-  stroke-dasharray: 3200;
-  stroke-dashoffset: 3200;
-  animation: jimDrawStroke 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
-}
-
-.jim-svg-bg {
+/* Stage 2: Deep Green Plaque Fill & Upper Architectural Towers */
+.jim-preloader-plaque-bg {
+  position: absolute;
+  left: 15.8%;
+  top: 18.4%;
+  width: 68.2%;
+  height: 63.1%;
+  background: radial-gradient(circle at 50% 42%, #0a2d21 0%, #051c14 100%);
   opacity: 0;
   animation: jimFadeIn 0.55s ease 0.85s forwards;
+  z-index: 1;
 }
 
-/* Stage 2: Green Plaque Background & Rising Architecture */
-.jim-svg-plaque {
+.jim-layer-towers {
+  z-index: 2;
   opacity: 0;
-  animation: jimFadeIn 0.6s ease 0.90s forwards;
+  clip-path: inset(60% 15% 40% 15%);
+  animation:
+    jimFadeIn 0.35s ease 0.95s forwards,
+    jimWipeTowers 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.98s forwards;
 }
 
-.jim-svg-arch {
-  stroke-dasharray: 720;
-  stroke-dashoffset: 720;
-  animation: jimDrawStroke 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--arch-delay, 1.05s) forwards;
-}
-
-/* Stage 3: Inside Golden Wings & Curved Gold Underline */
-.jim-svg-wing {
+/* Stage 3: Sweeping Golden Wings & Horizon Arc */
+.jim-layer-wings {
+  z-index: 2;
   opacity: 0;
-  transform-box: view-box;
-  transform-origin: 500px 405px;
-  animation: jimWingUnfurl 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--wing-delay, 1.52s) forwards;
+  clip-path: inset(30% 62% 38% 15%);
+  animation:
+    jimFadeIn 0.3s ease 1.50s forwards,
+    jimWipeWings 0.82s cubic-bezier(0.22, 1, 0.36, 1) 1.52s forwards;
 }
 
-.jim-svg-underline {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-  animation: jimDrawStroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.82s forwards;
-}
-
-/* Stage 4: Name (JIM / DEVELOPERS) & Decorative Rules */
-.jim-svg-name {
+/* Stage 4: JIM & DEVELOPERS Wordmark + Diagonal Sheen */
+.jim-layer-text {
+  z-index: 3;
   opacity: 0;
-  animation: jimNameRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 2.02s forwards;
+  clip-path: inset(61% 15% 17% 15%);
+  animation: jimRevealTextZone 0.72s cubic-bezier(0.22, 1, 0.36, 1) 2.08s forwards;
 }
 
-.jim-svg-sub {
+.jim-preloader-sheen-wrap {
+  position: absolute;
+  left: 15.32%;
+  top: 17.82%;
+  width: 69.19%;
+  height: 64.25%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.jim-preloader-sheen {
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 34%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 198, 0.34), transparent);
+  transform: skewX(-20deg) translateX(0);
   opacity: 0;
-  animation: jimNameRise 0.58s cubic-bezier(0.22, 1, 0.36, 1) 2.20s forwards;
-}
-
-.jim-svg-rule {
-  stroke-dasharray: 90;
-  stroke-dashoffset: 90;
-  animation: jimDrawStroke 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2.30s forwards;
-}
-
-.jim-svg-sheen {
-  animation: jimSheenSweep 0.85s ease-in-out 2.38s both;
+  animation: jimPlaqueSheen 0.9s ease-in-out 2.45s forwards;
 }
 
 @keyframes jimFadeIn {
@@ -131,34 +157,51 @@
   }
 }
 
-@keyframes jimWingUnfurl {
+@keyframes jimWipeTowers {
   from {
-    opacity: 0;
-    transform: scale(0.72) rotate(-6deg);
+    clip-path: inset(60% 15% 40% 15%);
   }
   to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
+    clip-path: inset(17% 15% 38% 15%);
   }
 }
 
-@keyframes jimNameRise {
+@keyframes jimWipeWings {
+  from {
+    clip-path: inset(28% 58% 37% 15%);
+  }
+  to {
+    clip-path: inset(28% 15% 37% 15%);
+  }
+}
+
+@keyframes jimRevealTextZone {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
+    clip-path: inset(61% 15% 17% 15%);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+    clip-path: inset(17% 15% 17% 15%);
   }
 }
 
-@keyframes jimSheenSweep {
-  from {
-    transform: translateX(-1100px);
+@keyframes jimPlaqueSheen {
+  0% {
+    opacity: 0;
+    left: -45%;
   }
-  to {
-    transform: translateX(1200px);
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    left: 120%;
   }
 }
 
@@ -369,18 +412,25 @@
 }
 
 .brand-mark {
-  width: 72px;
-  height: 54px;
+  width: 82px;
+  height: 65px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .brand-mark img {
-  width: 72px;
-  height: 54px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  transform: scale(1.36);
+  transform-origin: center center;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.navbar-brand:hover .brand-mark img {
+  transform: scale(1.42);
 }
 
 .site-header.is-intro-active .brand-mark img {
