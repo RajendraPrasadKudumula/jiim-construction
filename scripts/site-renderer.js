@@ -322,19 +322,19 @@
           <rect class="jim-svg-plaque" x="40" y="40" width="880" height="640" fill="none" stroke="#76500d" stroke-width="1"/>
 
           <g fill="none" stroke="#15934d" stroke-width="8" stroke-linejoin="miter">
-            <path class="jim-svg-arch" style="--arch-delay: 0.72s" d="M430 405 V110 L485 62 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 0.80s" d="M405 405 V240 L455 200 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 0.88s" d="M510 405 V150 L555 185 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 0.96s" d="M580 405 V250 L625 285 V405"/>
-            <path class="jim-svg-arch" style="--arch-delay: 1.02s" d="M390 405 V275 L420 250"/>
+            <path class="jim-svg-arch" style="--arch-delay: 1.05s" d="M430 405 V110 L485 62 V405"/>
+            <path class="jim-svg-arch" style="--arch-delay: 1.15s" d="M405 405 V240 L455 200 V405"/>
+            <path class="jim-svg-arch" style="--arch-delay: 1.25s" d="M510 405 V150 L555 185 V405"/>
+            <path class="jim-svg-arch" style="--arch-delay: 1.35s" d="M580 405 V250 L625 285 V405"/>
+            <path class="jim-svg-arch" style="--arch-delay: 1.43s" d="M390 405 V275 L420 250"/>
           </g>
 
           <!-- Stage 3: Inside Gold Wings & Curved Underline -->
           <g fill="url(#preloaderGold)" stroke="#f2bb35" stroke-width="1.5">
-            <path class="jim-svg-wing" style="--wing-delay: 1.12s" d="M500 405 C476 353 416 327 376 281 C346 247 345 200 350 169 C365 220 407 244 449 276 C484 304 503 345 500 405Z"/>
-            <path class="jim-svg-wing" style="--wing-delay: 1.20s" d="M495 405 C448 374 388 369 359 326 C344 304 340 275 343 242 C366 290 412 307 455 334 C477 351 493 378 495 405Z"/>
-            <path class="jim-svg-wing" style="--wing-delay: 1.28s" d="M495 405 C456 390 401 386 376 354 C367 342 362 329 360 314 C391 350 447 355 495 405Z"/>
-            <path class="jim-svg-wing" style="--wing-delay: 1.34s" d="M505 405 C540 390 549 348 574 321 C589 306 605 299 619 296 C585 330 574 389 505 405Z"/>
+            <path class="jim-svg-wing" style="--wing-delay: 1.54s" d="M500 405 C476 353 416 327 376 281 C346 247 345 200 350 169 C365 220 407 244 449 276 C484 304 503 345 500 405Z"/>
+            <path class="jim-svg-wing" style="--wing-delay: 1.64s" d="M495 405 C448 374 388 369 359 326 C344 304 340 275 343 242 C366 290 412 307 455 334 C477 351 493 378 495 405Z"/>
+            <path class="jim-svg-wing" style="--wing-delay: 1.74s" d="M495 405 C456 390 401 386 376 354 C367 342 362 329 360 314 C391 350 447 355 495 405Z"/>
+            <path class="jim-svg-wing" style="--wing-delay: 1.82s" d="M505 405 C540 390 549 348 574 321 C589 306 605 299 619 296 C585 330 574 389 505 405Z"/>
           </g>
           <path class="jim-svg-underline" d="M315 446 Q500 390 685 446" fill="none" stroke="url(#preloaderGold)" stroke-width="5"/>
 
@@ -353,14 +353,23 @@
         </svg>
         <div class="jim-preloader-caption">
           <span class="jim-preloader-title">${escapeHtml(settings.brand.nameFirst)} ${escapeHtml(settings.brand.nameSecond)}</span>
-          <span class="jim-preloader-bar"></span>
+          <span class="jim-preloader-tagline">
+            <span class="jim-preloader-diamond" aria-hidden="true">◆</span>
+            <span>${escapeHtml(settings.brand.tagline)}</span>
+            <span class="jim-preloader-diamond" aria-hidden="true">◆</span>
+          </span>
+          <div class="jim-preloader-track">
+            <span class="jim-preloader-diamond" aria-hidden="true">◆</span>
+            <span class="jim-preloader-bar"><span class="jim-preloader-bar-fill"></span></span>
+            <span class="jim-preloader-diamond" aria-hidden="true">◆</span>
+          </div>
         </div>
       </div>
     `;
     document.body.appendChild(preloader);
 
     const introLogo = preloader.querySelector(".jim-preloader-logo");
-    const minShowcaseDelay = new Promise((resolve) => setTimeout(resolve, 2250));
+    const minShowcaseDelay = new Promise((resolve) => setTimeout(resolve, 3350));
     const domReady =
       document.readyState === "complete" || document.readyState === "interactive"
         ? Promise.resolve()
@@ -387,12 +396,12 @@
       void preloader.offsetWidth;
       preloader.classList.add("is-flying");
 
-      introLogo.style.transition = "transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), filter 1150ms ease";
+      introLogo.style.transition = "transform 1350ms cubic-bezier(0.22, 1, 0.36, 1), filter 1350ms ease";
       introLogo.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
 
       setTimeout(() => {
         header.classList.remove("is-intro-active");
-      }, 520);
+      }, 640);
 
       let finished = false;
       const finishIntro = () => {
@@ -412,7 +421,7 @@
         },
         { once: true }
       );
-      setTimeout(finishIntro, 1280);
+      setTimeout(finishIntro, 1480);
     });
   }
 

@@ -54,34 +54,34 @@
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
 }
 
-/* Stage 1: Golden Border Draws Around Frame First */
+/* Stage 1: Golden Border Draws Around Frame First (slower, clearly visible) */
 .jim-svg-border-draw {
   stroke-dasharray: 3140;
   stroke-dashoffset: 3140;
-  animation: jimDrawStroke 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+  animation: jimDrawStroke 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
 }
 
 .jim-svg-border-trim {
   stroke-dasharray: 3200;
   stroke-dashoffset: 3200;
-  animation: jimDrawStroke 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+  animation: jimDrawStroke 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
 }
 
 .jim-svg-bg {
   opacity: 0;
-  animation: jimFadeIn 0.45s ease 0.56s forwards;
+  animation: jimFadeIn 0.55s ease 0.85s forwards;
 }
 
 /* Stage 2: Green Plaque Background & Rising Architecture */
 .jim-svg-plaque {
   opacity: 0;
-  animation: jimFadeIn 0.52s ease 0.60s forwards;
+  animation: jimFadeIn 0.6s ease 0.90s forwards;
 }
 
 .jim-svg-arch {
   stroke-dasharray: 720;
   stroke-dashoffset: 720;
-  animation: jimDrawStroke 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--arch-delay, 0.78s) forwards;
+  animation: jimDrawStroke 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--arch-delay, 1.05s) forwards;
 }
 
 /* Stage 3: Inside Golden Wings & Curved Gold Underline */
@@ -89,34 +89,34 @@
   opacity: 0;
   transform-box: view-box;
   transform-origin: 500px 405px;
-  animation: jimWingUnfurl 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--wing-delay, 1.15s) forwards;
+  animation: jimWingUnfurl 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--wing-delay, 1.52s) forwards;
 }
 
 .jim-svg-underline {
   stroke-dasharray: 420;
   stroke-dashoffset: 420;
-  animation: jimDrawStroke 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.38s forwards;
+  animation: jimDrawStroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.82s forwards;
 }
 
 /* Stage 4: Name (JIM / DEVELOPERS) & Decorative Rules */
 .jim-svg-name {
   opacity: 0;
-  animation: jimNameRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.56s forwards;
+  animation: jimNameRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 2.02s forwards;
 }
 
 .jim-svg-sub {
   opacity: 0;
-  animation: jimNameRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.72s forwards;
+  animation: jimNameRise 0.58s cubic-bezier(0.22, 1, 0.36, 1) 2.20s forwards;
 }
 
 .jim-svg-rule {
   stroke-dasharray: 90;
   stroke-dashoffset: 90;
-  animation: jimDrawStroke 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.80s forwards;
+  animation: jimDrawStroke 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2.30s forwards;
 }
 
 .jim-svg-sheen {
-  animation: jimSheenSweep 0.72s ease-in-out 1.86s both;
+  animation: jimSheenSweep 0.85s ease-in-out 2.38s both;
 }
 
 @keyframes jimFadeIn {
@@ -163,70 +163,134 @@
 }
 
 .jim-preloader-caption {
-  margin-top: 24px;
+  margin-top: 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  gap: 10px;
+  text-align: center;
+  padding: 0 20px;
+  transition: opacity 0.42s ease, transform 0.42s ease;
 }
 
 .jim-preloader.is-flying .jim-preloader-caption {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(10px);
 }
 
 .jim-preloader-title {
   font-family: "Montserrat", sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.32em;
+  letter-spacing: 0.34em;
   color: var(--gold);
   text-transform: uppercase;
+  opacity: 0;
+  animation: jimTitleReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.05s forwards;
+}
+
+.jim-preloader-tagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Inter", sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: rgba(248, 246, 240, 0.88);
+  text-transform: uppercase;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  animation: jimTaglineWipe 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.28s forwards;
+}
+
+.jim-preloader-diamond {
+  color: var(--gold);
+  font-size: 8px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.jim-preloader-track {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .jim-preloader-bar {
-  width: 140px;
-  height: 2.5px;
-  background: rgba(198, 166, 103, 0.2);
+  width: 210px;
+  height: 2px;
+  background: rgba(198, 166, 103, 0.18);
   border-radius: 999px;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 }
 
-.jim-preloader-bar::after {
+.jim-preloader-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #9c6b1d, var(--gold), #fff0a0);
+  border-radius: 999px;
+  position: relative;
+  animation: jimProgressFill 3.25s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.jim-preloader-bar-fill::after {
   content: "";
   position: absolute;
-  inset: 0;
-  width: 48%;
-  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-hover));
-  border-radius: 999px;
-  animation: jimBarSweep 0.9s ease-in-out infinite;
+  right: -3px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #fff0a0;
+  box-shadow: 0 0 12px rgba(255, 240, 160, 0.95), 0 0 22px rgba(198, 166, 103, 0.7);
 }
 
-@keyframes jimRingSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes jimLogoEntrance {
+@keyframes jimTitleReveal {
   from {
     opacity: 0;
-    transform: scale(0.84);
+    letter-spacing: 0.48em;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    letter-spacing: 0.34em;
+    transform: translateY(0);
   }
 }
 
-@keyframes jimBarSweep {
+@keyframes jimTaglineWipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes jimProgressFill {
   0% {
-    transform: translateX(-110%);
+    width: 0%;
+  }
+  28% {
+    width: 34%;
+  }
+  58% {
+    width: 68%;
+  }
+  85% {
+    width: 92%;
   }
   100% {
-    transform: translateX(220%);
+    width: 100%;
   }
 }
 
