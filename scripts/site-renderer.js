@@ -174,7 +174,6 @@
             <div class="nav-drawer-meta" aria-hidden="true">Tirupati, Andhra Pradesh · Designing Dreams &amp; Building Legacies</div>
           </div>
         </div>
-        <span class="header-scroll-progress" id="headerScrollProgress" aria-hidden="true"></span>
       </nav>
     `;
 
@@ -273,26 +272,22 @@
       );
     }
 
-    const progressBar = document.getElementById("headerScrollProgress");
-    let wasScrolled = false;
+    let isScrolled = window.scrollY > 26;
+    header.classList.toggle("is-scrolled", isScrolled);
+
     const onScroll = () => {
-      const scrolled = window.scrollY > 18;
-      header.classList.toggle("is-scrolled", scrolled);
-      if (scrolled !== wasScrolled) {
-        wasScrolled = scrolled;
+      const y = window.scrollY;
+      const nextScrolled = isScrolled ? y > 8 : y > 26;
+      if (nextScrolled !== isScrolled) {
+        isScrolled = nextScrolled;
+        header.classList.toggle("is-scrolled", isScrolled);
         setTimeout(() => {
           if (typeof window.__jimRefreshIndicator === "function") {
             window.__jimRefreshIndicator(true);
           }
-        }, 320);
-      }
-      if (progressBar) {
-        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-        progressBar.style.transform = `scaleX(${ratio})`;
+        }, 360);
       }
     };
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
@@ -1666,9 +1661,6 @@
         if (typeof window.initScrollAnimations === "function") {
           window.initScrollAnimations();
         }
-
-        const progressBar = document.getElementById("headerScrollProgress");
-        if (progressBar) progressBar.style.transform = "scaleX(0)";
 
         if (urlObj.hash) {
           const hashTarget = document.getElementById(urlObj.hash.slice(1));

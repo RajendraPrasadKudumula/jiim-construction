@@ -44,20 +44,24 @@
   .site-header {
     height: auto;
     min-height: 74px;
+    background: #0c2119;
+    border-bottom: 1px solid rgba(198, 166, 103, 0.2);
+    pointer-events: auto;
   }
 
   .site-header.is-scrolled {
     background: rgba(11, 29, 22, 0.96);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(198, 166, 103, 0.26);
+    border-bottom-color: rgba(198, 166, 103, 0.26);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-    pointer-events: auto;
   }
 
+  .site-header .navbar,
   .site-header.is-scrolled .navbar {
+    width: 100%;
     max-width: 100%;
-    min-height: 68px;
+    min-height: 70px;
     padding: 6px 1rem;
     border-radius: 0;
     background: transparent;
@@ -65,16 +69,12 @@
     box-shadow: none;
     transform: none;
     backdrop-filter: none;
-  }
-
-  .site-header.is-scrolled .header-scroll-progress {
-    left: 0;
-    right: 0;
+    -webkit-backdrop-filter: none;
   }
 
   .site-header.is-menu-open,
   .site-header.is-menu-open .navbar {
-    background: rgba(11, 30, 23, 0.99);
+    background: #0b1e17;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     transform: none;
