@@ -452,7 +452,7 @@
 .cta {
   padding: 105px 0;
   background: linear-gradient(rgba(10, 36, 29, 0.91), rgba(10, 36, 29, 0.91)),
-    var(--cta-bg, url("../images/pages/cta-background.jpg")) center / cover;
+    var(--cta-bg, url("../assets/images/pages/cta-background.jpg")) center / cover;
   color: #fff;
 }
 

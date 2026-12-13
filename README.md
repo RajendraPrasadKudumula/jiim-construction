@@ -28,12 +28,12 @@ jiim-construction/
 │   ├── categories.js           # Hotels, Villas, Plots & Houses content
 │   ├── sindu-villas.js         # Sindu Villas details
 │   └── contact.js              # Address, phone, email, form options & map
+├── styles/                     # Website stylesheets (colors, layout, sections, mobile)
+│   ├── base.css                # Colors, fonts, buttons & grid helpers
+│   ├── layout.css              # Header, navbar, CTA banner & footer
+│   ├── sections.css            # Page sections, cards, forms & maps
+│   └── responsive.css          # Tablet & mobile layout rules
 ├── assets/
-│   ├── css/
-│   │   ├── base.css            # Colors, fonts, buttons & grid helpers
-│   │   ├── layout.css          # Header, navbar, CTA banner & footer
-│   │   ├── sections.css        # Page sections, cards, forms & maps
-│   │   └── responsive.css      # Tablet & mobile layout rules
 │   ├── js/
 │   │   ├── site-renderer.js    # Renders shared layout & page content from content/*.js
 │   │   ├── hero-video.js       # Hero video autoplay & endless loop
