@@ -275,18 +275,25 @@
     let isScrolled = window.scrollY > 26;
     header.classList.toggle("is-scrolled", isScrolled);
 
+    const applyScrolledState = (next) => {
+      if (next === isScrolled) return;
+      isScrolled = next;
+      header.classList.toggle("is-scrolled", isScrolled);
+      setTimeout(() => {
+        if (typeof window.__jimRefreshIndicator === "function") {
+          window.__jimRefreshIndicator(true);
+        }
+      }, 360);
+    };
+
+    window.__jimSyncHeaderTop = () => {
+      applyScrolledState(false);
+    };
+
     const onScroll = () => {
       const y = window.scrollY;
       const nextScrolled = isScrolled ? y > 8 : y > 26;
-      if (nextScrolled !== isScrolled) {
-        isScrolled = nextScrolled;
-        header.classList.toggle("is-scrolled", isScrolled);
-        setTimeout(() => {
-          if (typeof window.__jimRefreshIndicator === "function") {
-            window.__jimRefreshIndicator(true);
-          }
-        }, 360);
-      }
+      applyScrolledState(nextScrolled);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
   }
@@ -1636,6 +1643,13 @@
           window.__jimCleanupCta = null;
         }
 
+        if (!urlObj.hash) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+          if (typeof window.__jimSyncHeaderTop === "function") {
+            window.__jimSyncHeaderTop();
+          }
+        }
+
         mainEl.classList.remove("is-entering");
         document.title = descriptor.title;
         document.body.dataset.page = descriptor.pageId;
@@ -1669,8 +1683,6 @@
           } else {
             window.scrollTo({ top: 0, behavior: "auto" });
           }
-        } else {
-          window.scrollTo({ top: 0, behavior: "auto" });
         }
 
         void mainEl.offsetWidth;
