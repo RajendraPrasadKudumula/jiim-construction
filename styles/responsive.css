@@ -289,15 +289,40 @@
     margin: 6px auto;
   }
 
-  .jim-brand .brand-stage-viewport {
+  .jim-brand .brand-stage-pin {
     padding: 16px 14px;
     border-radius: 18px;
+  }
+
+  .jim-brand .brand-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    text-align: center;
+  }
+
+  .jim-brand .brand-intro .brand-kicker,
+  .jim-brand .brand-intro h2,
+  .jim-brand .brand-intro p {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: center;
+  }
+
+  .jim-brand .brand-intro h2 {
+    font-size: 1.48rem;
+  }
+
+  .jim-brand .brand-intro p {
+    font-size: 0.82rem;
+    line-height: 1.48;
   }
 
   .jim-brand .brand-slide,
   .jim-brand .brand-slide--reverse {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
 
   .jim-brand .brand-slide--reverse .brand-visual,

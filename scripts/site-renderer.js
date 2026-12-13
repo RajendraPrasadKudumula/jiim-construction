@@ -616,7 +616,9 @@
       if (clamped === activeIdx) return;
       activeIdx = clamped;
 
-      viewport.dataset.activeSide = activeIdx % 2 === 1 ? "right" : "left";
+      const side = activeIdx % 2 === 1 ? "right" : "left";
+      pin.dataset.activeSide = side;
+      viewport.dataset.activeSide = side;
 
       slides.forEach((slide, idx) => {
         const isCurrent = idx === activeIdx;
@@ -632,9 +634,9 @@
       pin.style.top = `${stickyTop}px`;
 
       const isMobile = window.innerWidth <= 767;
-      const stepTravel = isMobile ? 115 : 145;
-      const travel = stepTravel * (total - 1) + 30;
-      const pinH = pin.offsetHeight || 380;
+      const stepTravel = isMobile ? 95 : 120;
+      const travel = stepTravel * (total - 1) + 20;
+      const pinH = pin.offsetHeight || 500;
       const availableH = Math.max(320, window.innerHeight - stickyTop - 16);
 
       if (pinH <= availableH) {
@@ -722,13 +724,13 @@
 
       brandSection.innerHTML = `
         <div class="container">
-          <div class="brand-intro">
-            <span class="brand-kicker">${escapeHtml(b.kicker)}</span>
-            <h2 id="brand-title">${escapeHtml(b.title)}</h2>
-            <p>${escapeHtml(b.description)}</p>
-          </div>
           <div class="brand-stage-track" id="brandStageTrack">
-            <div class="brand-stage-pin" id="brandStagePin">
+            <div class="brand-stage-pin" id="brandStagePin" data-active-side="left">
+              <div class="brand-intro">
+                <span class="brand-kicker">${escapeHtml(b.kicker)}</span>
+                <h2 id="brand-title">${escapeHtml(b.title)}</h2>
+                <p>${escapeHtml(b.description)}</p>
+              </div>
               <div class="brand-stage-viewport" id="brandStageViewport" data-active-side="left">
                 ${slidesHtml}
               </div>
