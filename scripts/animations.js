@@ -15,7 +15,7 @@ window.initScrollAnimations = function () {
 
   const targets = Array.from(
     document.querySelectorAll(
-      ".section-heading, .brand-row, .project-card, .info-panel, .value-item, .split-grid > div, .map-frame"
+      ".section-heading, .brand-intro, .project-card, .info-panel, .value-item, .split-grid > div, .map-frame"
     )
   ).filter((el) => !el.classList.contains("reveal-item"));
 

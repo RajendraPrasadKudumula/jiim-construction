@@ -527,7 +527,7 @@
     if (row.type === "single-image") {
       return `
         <figure class="brand-visual">
-          <img class="brand-logo" src="${resolvePath(row.image)}" alt="${escapeHtml(row.imageAlt)}" loading="lazy" decoding="async">
+          <img class="brand-logo" src="${resolvePath(row.image)}" alt="${escapeHtml(row.imageAlt)}" loading="eager" decoding="async">
         </figure>
       `;
     }
@@ -541,7 +541,7 @@
     const tilesHtml = (row.tiles || [])
       .map((tile) => `
         <div class="brand-tile">
-          <img src="${resolvePath(tile.image)}" width="${tile.width}" height="${tile.height}" alt="${escapeHtml(tile.alt || "")}" loading="lazy" decoding="async">
+          <img src="${resolvePath(tile.image)}" width="${tile.width}" height="${tile.height}" alt="${escapeHtml(tile.alt || "")}" loading="eager" decoding="async">
           <strong>${escapeHtml(tile.label)}</strong>
         </div>
       `)
@@ -584,6 +584,136 @@
     `;
   }
 
+  function initBrandScrollStage() {
+    if (typeof window.__jimCleanupBrandStage === "function") {
+      window.__jimCleanupBrandStage();
+      window.__jimCleanupBrandStage = null;
+    }
+
+    const track = document.getElementById("brandStageTrack");
+    const pin = document.getElementById("brandStagePin");
+    const progressEl = document.getElementById("brandStageProgress");
+    const counterEl = document.getElementById("brandStageCounter");
+    const slides = track ? Array.from(track.querySelectorAll(".brand-slide")) : [];
+    const buttons = track ? Array.from(track.querySelectorAll(".brand-step-btn")) : [];
+    if (!track || !pin || slides.length < 2) return;
+
+    const total = slides.length;
+    let activeIdx = 0;
+    let stickyTop = 94;
+    let maxTravel = 1;
+    let rafId = 0;
+
+    const getHeaderClearance = () => {
+      const header = document.getElementById("siteHeader");
+      const h = header ? header.getBoundingClientRect().height : 84;
+      const gap = window.innerWidth <= 767 ? 8 : 14;
+      return Math.round(h + gap);
+    };
+
+    const setActiveSlide = (nextIdx) => {
+      const clamped = Math.max(0, Math.min(total - 1, nextIdx));
+      if (clamped === activeIdx) return;
+      activeIdx = clamped;
+
+      slides.forEach((slide, idx) => {
+        const isCurrent = idx === activeIdx;
+        slide.classList.toggle("is-active", isCurrent);
+        slide.classList.toggle("is-before", idx < activeIdx);
+        slide.classList.toggle("is-after", idx > activeIdx);
+        slide.setAttribute("aria-hidden", isCurrent ? "false" : "true");
+      });
+
+      buttons.forEach((btn, idx) => {
+        const isCurrent = idx === activeIdx;
+        btn.classList.toggle("is-active", isCurrent);
+        btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
+      });
+
+      if (counterEl) {
+        counterEl.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      }
+    };
+
+    const layoutStage = () => {
+      stickyTop = getHeaderClearance();
+      pin.style.top = `${stickyTop}px`;
+
+      const isMobile = window.innerWidth <= 767;
+      const stepTravel = isMobile ? 145 : 195;
+      const travel = stepTravel * (total - 1) + 40;
+      const pinH = pin.offsetHeight || 500;
+      const availableH = Math.max(360, window.innerHeight - stickyTop - 12);
+
+      if (pinH <= availableH) {
+        track.style.minHeight = `${Math.round(pinH + travel)}px`;
+        maxTravel = Math.max(1, track.offsetHeight - pinH);
+      } else {
+        track.style.minHeight = `${Math.round(pinH + travel * 0.85)}px`;
+        maxTravel = Math.max(1, track.offsetHeight - availableH);
+      }
+    };
+
+    const updateFromScroll = () => {
+      rafId = 0;
+      const rect = track.getBoundingClientRect();
+      const raw = (stickyTop - rect.top) / maxTravel;
+      const progress = Math.max(0, Math.min(1, raw));
+
+      if (progressEl) {
+        const visualFill = 1 / total + progress * (1 - 1 / total);
+        progressEl.style.transform = `scaleX(${visualFill.toFixed(4)})`;
+      }
+
+      const targetIdx = Math.min(total - 1, Math.floor(progress * (total - 0.001)));
+      setActiveSlide(targetIdx);
+    };
+
+    const requestUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateFromScroll);
+      }
+    };
+
+    const onResize = () => {
+      layoutStage();
+      requestUpdate();
+    };
+
+    const onStepClick = (e) => {
+      const btn = e.currentTarget;
+      const idx = Number(btn.dataset.brandStep);
+      if (!Number.isFinite(idx)) return;
+
+      const trackDocTop = track.getBoundingClientRect().top + window.scrollY;
+      const targetProgress = idx === 0 ? 0.02 : idx === total - 1 ? 0.96 : (idx + 0.45) / total;
+      const targetScrollY = Math.max(0, Math.round(trackDocTop - stickyTop + targetProgress * maxTravel));
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: targetScrollY, behavior: reduced ? "auto" : "smooth" });
+    };
+
+    buttons.forEach((btn) => btn.addEventListener("click", onStepClick));
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    layoutStage();
+    updateFromScroll();
+    window.requestAnimationFrame(() => {
+      layoutStage();
+      updateFromScroll();
+    });
+
+    window.__jimCleanupBrandStage = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", onResize);
+      buttons.forEach((btn) => btn.removeEventListener("click", onStepClick));
+    };
+  }
+
   function renderHomePage() {
     const data = window.HOME_CONTENT;
     if (!data) return;
@@ -599,14 +729,40 @@
     const brandSection = document.getElementById("brand-identity");
     if (brandSection && data.brandIdentity) {
       const b = data.brandIdentity;
-      const rowsHtml = b.rows
-        .map((row) => {
-          const isReverse = row.layout === "image-right";
+      const stepLabels = ["Wing", "Architecture", "Colours", "Values", "Promise"];
+      const stepsNavHtml = b.rows
+        .map((row, idx) => {
+          const shortTitle = stepLabels[idx] || row.title;
+          const num = String(idx + 1).padStart(2, "0");
+          return `
+            <button
+              type="button"
+              class="brand-step-btn${idx === 0 ? " is-active" : ""}"
+              role="tab"
+              aria-selected="${idx === 0 ? "true" : "false"}"
+              aria-controls="${escapeHtml(row.id)}-slide"
+              data-brand-step="${idx}">
+              <span class="brand-step-num">${num}</span>
+              <span class="brand-step-label">${escapeHtml(shortTitle)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const slidesHtml = b.rows
+        .map((row, idx) => {
+          const isReverse = idx % 2 === 1;
           const visual = renderBrandVisual(row);
           const copy = renderBrandCopy(row);
+          const stateClass = idx === 0 ? "is-active" : "is-after";
           return `
-            <article class="brand-row${isReverse ? " brand-row--reverse" : ""}" aria-labelledby="${escapeHtml(row.id)}">
-              ${isReverse ? copy + visual : visual + copy}
+            <article
+              id="${escapeHtml(row.id)}-slide"
+              class="brand-slide${isReverse ? " brand-slide--reverse" : ""} ${stateClass}"
+              data-brand-index="${idx}"
+              aria-labelledby="${escapeHtml(row.id)}"
+              aria-hidden="${idx === 0 ? "false" : "true"}">
+              ${visual}${copy}
             </article>
           `;
         })
@@ -619,10 +775,27 @@
             <h2 id="brand-title">${escapeHtml(b.title)}</h2>
             <p>${escapeHtml(b.description)}</p>
           </div>
-          ${rowsHtml}
-          <div class="brand-signoff">${escapeHtml(b.signoff)}</div>
+          <div class="brand-stage-track" id="brandStageTrack">
+            <div class="brand-stage-pin" id="brandStagePin">
+              <div class="brand-stage-bar">
+                <div class="brand-stage-steps" role="tablist" aria-label="The Signature Wing Chapters">
+                  ${stepsNavHtml}
+                </div>
+                <div class="brand-stage-counter" id="brandStageCounter" aria-live="polite">01 / ${String(b.rows.length).padStart(2, "0")}</div>
+              </div>
+              <div class="brand-stage-progress" aria-hidden="true">
+                <span class="brand-stage-progress-fill" id="brandStageProgress"></span>
+              </div>
+              <div class="brand-stage-viewport" id="brandStageViewport">
+                ${slidesHtml}
+              </div>
+              <div class="brand-signoff">${escapeHtml(b.signoff)}</div>
+            </div>
+          </div>
         </div>
       `;
+
+      initBrandScrollStage();
     }
 
     const categoriesEl = document.getElementById("homeCategories");
@@ -1169,6 +1342,11 @@
 
         await Promise.all(descriptor.scriptUrls.map((src) => loadScriptOnce(src)));
         if (mySeq !== navSeq) return;
+
+        if (typeof window.__jimCleanupBrandStage === "function") {
+          window.__jimCleanupBrandStage();
+          window.__jimCleanupBrandStage = null;
+        }
 
         mainEl.classList.remove("is-entering");
         document.title = descriptor.title;
