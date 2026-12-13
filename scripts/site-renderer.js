@@ -439,7 +439,119 @@
     });
   }
 
+  function buildSplitWordsHtml(text, startIdx = 0, wordClass = "") {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    return words
+      .map((word, idx) => {
+        const cls = wordClass ? ` ${wordClass}` : "";
+        return `<span class="split-word-mask"><span class="split-word${cls}" style="--word-i:${startIdx + idx}">${escapeHtml(word)}</span></span>`;
+      })
+      .join(" ");
+  }
+
+  function buildSplitCharsHtml(text) {
+    return Array.from(String(text || ""))
+      .map((ch, idx) => {
+        const safe = ch === " " ? "&nbsp;" : escapeHtml(ch);
+        return `<span class="split-char-mask"><span class="split-char" style="--char-i:${idx}">${safe}</span></span>`;
+      })
+      .join("");
+  }
+
+  function buildRollLabelHtml(label) {
+    const safe = escapeHtml(label);
+    return `
+      <span class="roll-label" aria-hidden="true">
+        <span class="roll-track">
+          <span class="roll-copy">${safe}</span>
+          <span class="roll-copy roll-copy--clone">${safe}</span>
+        </span>
+      </span>
+    `.trim();
+  }
+
+  function observeReveal(el, onReveal) {
+    if (!el) return () => {};
+    el.classList.remove("is-revealed");
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      el.classList.add("is-revealed");
+      if (onReveal) onReveal();
+      return () => {};
+    }
+
+    const trigger = () => {
+      el.classList.add("is-revealed");
+      if (onReveal) onReveal();
+    };
+
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    if (rect.top < vh * 0.92 && rect.bottom > 0) {
+      requestAnimationFrame(() => requestAnimationFrame(trigger));
+      return () => {};
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          trigger();
+          observer.disconnect();
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }
+
+  function bindPointerSpotlight(el) {
+    if (!el || !window.matchMedia || !window.matchMedia("(pointer: fine)").matches) {
+      return () => {};
+    }
+    let rafId = 0;
+    let nextX = "50%";
+    let nextY = "50%";
+
+    const commit = () => {
+      rafId = 0;
+      el.style.setProperty("--mx", nextX);
+      el.style.setProperty("--my", nextY);
+    };
+
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      nextX = `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`;
+      nextY = `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`;
+      if (!rafId) rafId = window.requestAnimationFrame(commit);
+    };
+
+    const onLeave = () => {
+      nextX = "50%";
+      nextY = "50%";
+      if (!rafId) rafId = window.requestAnimationFrame(commit);
+    };
+
+    el.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", onLeave, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+    };
+  }
+
   function renderCta() {
+    if (typeof window.__jimCleanupCta === "function") {
+      window.__jimCleanupCta();
+      window.__jimCleanupCta = null;
+    }
+
     const cta = document.getElementById("siteCta");
     const settings = window.SITE_SETTINGS;
     if (!cta || !settings || !settings.ctaSection) return;
@@ -450,18 +562,70 @@
       cta.style.setProperty("--cta-bg", `url("${resolvedBg}")`);
     }
 
+    const line1Words = String(c.titleLine1 || "").trim().split(/\s+/).filter(Boolean);
+    const fullTitle = `${c.titleLine1} ${c.titleLine2}`.trim();
+
     cta.innerHTML = `
-      <div class="container text-center">
-        <span class="eyebrow">${escapeHtml(c.eyebrow)}</span>
-        <h2>${escapeHtml(c.titleLine1)}<br>${escapeHtml(c.titleLine2)}</h2>
-        <p>${escapeHtml(c.description)}</p>
-        <a class="btn btn-gold" href="${resolvePath(c.primaryButtonUrl)}">${escapeHtml(c.primaryButtonText)}</a>
-        <a class="btn btn-outline-light" href="${resolvePath(c.secondaryButtonUrl)}">${escapeHtml(c.secondaryButtonText)}</a>
+      <div class="cta-spotlight" aria-hidden="true"></div>
+      <div class="cta-grid-lines" aria-hidden="true"></div>
+      <div class="container text-center cta-inner">
+        <span class="eyebrow cta-eyebrow">
+          <span class="cta-rule" aria-hidden="true"></span>
+          <span class="cta-eyebrow-text">${escapeHtml(c.eyebrow)}</span>
+          <span class="cta-rule" aria-hidden="true"></span>
+        </span>
+        <h2 class="cta-title" aria-label="${escapeHtml(fullTitle)}">
+          <span class="cta-line">${buildSplitWordsHtml(c.titleLine1, 0)}</span>
+          <span class="cta-line cta-line--accent">${buildSplitWordsHtml(c.titleLine2, line1Words.length, "split-word--gold")}</span>
+        </h2>
+        <span class="cta-title-underline" aria-hidden="true"></span>
+        <p class="cta-copy">${escapeHtml(c.description)}</p>
+        <div class="cta-actions">
+          <a class="btn btn-gold btn-interactive" href="${resolvePath(c.primaryButtonUrl)}" aria-label="${escapeHtml(c.primaryButtonText)}">${buildRollLabelHtml(c.primaryButtonText)}</a>
+          <a class="btn btn-outline-light btn-interactive" href="${resolvePath(c.secondaryButtonUrl)}" aria-label="${escapeHtml(c.secondaryButtonText)}">${buildRollLabelHtml(c.secondaryButtonText)}</a>
+        </div>
       </div>
     `;
+
+    const primaryBtn = cta.querySelector(".btn-gold");
+    const secondaryBtn = cta.querySelector(".btn-outline-light");
+    const onPrimaryEnter = () => cta.classList.add("is-primed");
+    const onPrimaryLeave = () => cta.classList.remove("is-primed");
+    const onSecondaryEnter = () => cta.classList.add("is-visiting");
+    const onSecondaryLeave = () => cta.classList.remove("is-visiting");
+
+    if (primaryBtn) {
+      primaryBtn.addEventListener("pointerenter", onPrimaryEnter);
+      primaryBtn.addEventListener("pointerleave", onPrimaryLeave);
+    }
+    if (secondaryBtn) {
+      secondaryBtn.addEventListener("pointerenter", onSecondaryEnter);
+      secondaryBtn.addEventListener("pointerleave", onSecondaryLeave);
+    }
+
+    const stopObserve = observeReveal(cta);
+    const stopSpotlight = bindPointerSpotlight(cta);
+
+    window.__jimCleanupCta = () => {
+      stopObserve();
+      stopSpotlight();
+      if (primaryBtn) {
+        primaryBtn.removeEventListener("pointerenter", onPrimaryEnter);
+        primaryBtn.removeEventListener("pointerleave", onPrimaryLeave);
+      }
+      if (secondaryBtn) {
+        secondaryBtn.removeEventListener("pointerenter", onSecondaryEnter);
+        secondaryBtn.removeEventListener("pointerleave", onSecondaryLeave);
+      }
+    };
   }
 
   function renderFooter() {
+    if (typeof window.__jimCleanupFooter === "function") {
+      window.__jimCleanupFooter();
+      window.__jimCleanupFooter = null;
+    }
+
     const footer = document.getElementById("siteFooter");
     const floatingBtn = document.getElementById("floatingContact");
     const settings = window.SITE_SETTINGS;
@@ -470,34 +634,73 @@
     if (footer && settings.footer) {
       const f = settings.footer;
       const exploreHtml = f.exploreLinks
-        .map((link) => `<a href="${resolvePath(link.url)}">${escapeHtml(link.label)}</a>`)
+        .map(
+          (link, idx) =>
+            `<a class="footer-roll-link" style="--item-i:${idx}" href="${resolvePath(link.url)}" aria-label="${escapeHtml(link.label)}">${buildRollLabelHtml(link.label)}</a>`
+        )
         .join("");
 
       footer.innerHTML = `
-        <div class="container">
+        <div class="footer-top-rule" aria-hidden="true"></div>
+        <div class="footer-glow" aria-hidden="true"></div>
+        <div class="footer-marquee" aria-hidden="true">
+          <div class="footer-marquee-track">
+            <span>${escapeHtml(f.brandName)}</span><span class="footer-marquee-dot">◆</span>
+            <span>DESIGNING DREAMS</span><span class="footer-marquee-dot">◆</span>
+            <span>BUILDING LEGACIES</span><span class="footer-marquee-dot">◆</span>
+            <span>TIRUPATI</span><span class="footer-marquee-dot">◆</span>
+            <span>${escapeHtml(f.brandName)}</span><span class="footer-marquee-dot">◆</span>
+            <span>DESIGNING DREAMS</span><span class="footer-marquee-dot">◆</span>
+            <span>BUILDING LEGACIES</span><span class="footer-marquee-dot">◆</span>
+            <span>TIRUPATI</span><span class="footer-marquee-dot">◆</span>
+          </div>
+        </div>
+        <div class="container footer-inner">
           <div class="footer-grid">
-            <div>
-              <div class="footer-brand">${escapeHtml(f.brandName)}</div>
-              <p>${escapeHtml(f.tagline)}</p>
-              <p>${escapeHtml(f.description)}</p>
+            <div class="footer-col footer-col--brand">
+              <div class="footer-brand" aria-label="${escapeHtml(f.brandName)}">${buildSplitCharsHtml(f.brandName)}</div>
+              <p class="footer-tagline" aria-label="${escapeHtml(f.tagline)}">${buildSplitWordsHtml(f.tagline, 0, "split-word--gold")}</p>
+              <p class="footer-desc">${escapeHtml(f.description)}</p>
             </div>
-            <div>
+            <div class="footer-col">
               <h4>${escapeHtml(f.exploreTitle)}</h4>
-              ${exploreHtml}
+              <nav class="footer-links" aria-label="Footer navigation">
+                ${exploreHtml}
+              </nav>
             </div>
-            <div>
+            <div class="footer-col">
               <h4>${escapeHtml(f.connectTitle)}</h4>
-              <p>${escapeHtml(f.location)}</p>
-              <a href="${resolvePath(f.contactLinkUrl)}">${escapeHtml(f.contactLinkLabel)}</a>
+              <p class="footer-location">${escapeHtml(f.location)}</p>
+              <a class="footer-roll-link footer-contact-link" href="${resolvePath(f.contactLinkUrl)}" aria-label="${escapeHtml(f.contactLinkLabel)}">${buildRollLabelHtml(f.contactLinkLabel)}</a>
               <p class="muted">${escapeHtml(f.note)}</p>
             </div>
           </div>
           <div class="footer-bottom">
             <span>© ${new Date().getFullYear()} ${escapeHtml(f.copyrightOwner)}. All rights reserved.</span>
-            <span>${escapeHtml(f.bottomRightText)}</span>
+            <div class="footer-bottom-right">
+              <span>${escapeHtml(f.bottomRightText)}</span>
+              <button type="button" class="footer-top-btn" id="footerBackToTop" aria-label="Back to top">${buildRollLabelHtml("Top ↑")}</button>
+            </div>
           </div>
         </div>
       `;
+
+      const topBtn = document.getElementById("footerBackToTop");
+      const onTopClick = () => {
+        const reduced =
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      };
+      if (topBtn) topBtn.addEventListener("click", onTopClick);
+
+      const stopObserve = observeReveal(footer);
+      const stopSpotlight = bindPointerSpotlight(footer);
+
+      window.__jimCleanupFooter = () => {
+        stopObserve();
+        stopSpotlight();
+        if (topBtn) topBtn.removeEventListener("click", onTopClick);
+      };
     }
 
     if (floatingBtn && settings.floatingContact) {
@@ -1248,6 +1451,10 @@
         if (typeof window.__jimCleanupBrandStage === "function") {
           window.__jimCleanupBrandStage();
           window.__jimCleanupBrandStage = null;
+        }
+        if (typeof window.__jimCleanupCta === "function") {
+          window.__jimCleanupCta();
+          window.__jimCleanupCta = null;
         }
 
         mainEl.classList.remove("is-entering");

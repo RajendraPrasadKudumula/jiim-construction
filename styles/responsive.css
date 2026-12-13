@@ -266,13 +266,22 @@
   }
 
   .footer-bottom {
-    display: block;
-    margin-top: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 32px;
   }
 
-  .footer-bottom span {
-    display: block;
-    margin-bottom: 6px;
+  .footer-bottom-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-right: 54px;
+  }
+
+  .footer-marquee-track {
+    font-size: 10px;
+    gap: 20px;
   }
 
   .form-panel {
@@ -280,13 +289,21 @@
   }
 
   .cta {
-    padding: 68px 0;
+    padding: 64px 0;
+  }
+
+  .cta-rule {
+    width: 20px;
+  }
+
+  .cta-actions {
+    flex-direction: column;
   }
 
   .cta .btn {
     width: 100%;
     max-width: 320px;
-    margin: 6px auto;
+    margin: 4px auto;
   }
 
   .jim-brand .brand-stage-pin {
@@ -418,9 +435,25 @@
     transition-duration: 0.01ms !important;
   }
 
-  .reveal-item {
+  .reveal-item,
+  .split-word,
+  .split-char,
+  .footer-col,
+  .cta p,
+  .cta-actions {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .cta-rule,
+  .cta-title-underline,
+  .footer-top-rule {
+    opacity: 1 !important;
+    transform: scaleX(1) !important;
+  }
+
+  .footer-marquee-track {
+    animation: none !important;
   }
 
   .jim-preloader {
