@@ -686,14 +686,91 @@
     }
   }
 
+  const INNER_HERO_META = {
+    about: {
+      bg: "assets/images/pages/about-architecture.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "About Us" }],
+      pills: ["Tirupati, Andhra Pradesh", "The Signature Wing"]
+    },
+    projects: {
+      bg: "assets/images/projects/sindu-villas.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects" }],
+      pills: ["Hospitality · Villas · Plots · Homes", "Featured: Sindu Villas"]
+    },
+    hotels: {
+      bg: "assets/images/projects/hospitality.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Hotels" }],
+      pills: ["JIM Hotels", "Commercial & Hospitality Architecture"]
+    },
+    villas: {
+      bg: "assets/images/projects/luxury-villas.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Luxury Villas" }],
+      pills: ["Podium & Independent Villas", "Featured: Sindu Villas"]
+    },
+    plots: {
+      bg: "assets/images/projects/residential-plots.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Residential Plots" }],
+      pills: ["Plotted Developments", "Tirupati Region"]
+    },
+    houses: {
+      bg: "assets/images/projects/residential-houses.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Residential Houses" }],
+      pills: ["Independent & Duplex Homes", "Custom Construction"]
+    },
+    "sindu-villas": {
+      bg: "assets/images/projects/sindu-villas.jpg",
+      crumbs: [
+        { label: "Home", url: "index.html" },
+        { label: "Luxury Villas", url: "pages/villas.html" },
+        { label: "Sindu Villas" }
+      ],
+      pills: ["4BHK With Penthouse Podium Villas", "East & West Facing"]
+    },
+    contact: {
+      bg: "assets/images/pages/cta-background.jpg",
+      crumbs: [{ label: "Home", url: "index.html" }, { label: "Contact" }],
+      pills: ["Tirupati Office", "Direct Enquiries & Site Visits"]
+    }
+  };
+
   function renderInnerHero(targetId, hero) {
     const el = document.getElementById(targetId);
     if (!el || !hero) return;
+
+    const pageId = document.body.dataset.page || "";
+    const meta = INNER_HERO_META[pageId];
+    if (meta && meta.bg) {
+      const resolvedBg = new URL(resolvePath(meta.bg), document.baseURI).href;
+      el.style.setProperty("--inner-hero-bg", `url("${resolvedBg}")`);
+    }
+
+    const breadcrumbHtml =
+      meta && meta.crumbs
+        ? `<nav class="hero-breadcrumb" aria-label="Breadcrumb">${meta.crumbs
+            .map((c, idx) => {
+              const sep = idx > 0 ? '<span aria-hidden="true">/</span>' : "";
+              if (c.url) {
+                return `${sep}<a href="${resolvePath(c.url)}">${escapeHtml(c.label)}</a>`;
+              }
+              return `${sep}<span aria-current="page">${escapeHtml(c.label)}</span>`;
+            })
+            .join("")}</nav>`
+        : "";
+
+    const pillsHtml =
+      meta && meta.pills && meta.pills.length
+        ? `<div class="inner-hero-meta">${meta.pills
+            .map((pill) => `<span class="inner-hero-pill">${escapeHtml(pill)}</span>`)
+            .join("")}</div>`
+        : "";
+
     el.innerHTML = `
       <div class="container">
+        ${breadcrumbHtml}
         <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
         <h1>${escapeHtml(hero.title)}</h1>
         <p>${escapeHtml(hero.description)}</p>
+        ${pillsHtml}
       </div>
     `;
   }
@@ -1082,9 +1159,6 @@
         window.__jimCloseMenu();
       }
 
-      document.body.classList.add("is-navigating");
-      const fadeOutTimer = new Promise((resolve) => setTimeout(resolve, 165));
-
       try {
         const descriptor = await fetchPageDescriptor(urlObj);
         if (mySeq !== navSeq) return;
@@ -1093,12 +1167,10 @@
           window.__jimSyncNav(descriptor.pageId);
         }
 
-        await Promise.all([
-          fadeOutTimer,
-          ...descriptor.scriptUrls.map((src) => loadScriptOnce(src))
-        ]);
+        await Promise.all(descriptor.scriptUrls.map((src) => loadScriptOnce(src)));
         if (mySeq !== navSeq) return;
 
+        mainEl.classList.remove("is-entering");
         document.title = descriptor.title;
         document.body.dataset.page = descriptor.pageId;
         document.body.dataset.root = descriptor.root;
@@ -1138,14 +1210,36 @@
           window.scrollTo({ top: 0, behavior: "auto" });
         }
 
-        requestAnimationFrame(() => {
-          document.body.classList.remove("is-navigating");
-        });
+        void mainEl.offsetWidth;
+        mainEl.classList.add("is-entering");
       } catch (_) {
-        document.body.classList.remove("is-navigating");
         location.href = urlObj.href;
       }
     }
+
+    // Prefetch internal HTML pages on hover/touch for zero-latency switching
+    const prefetchLink = (e) => {
+      if (!(e.target instanceof Element)) return;
+      const link = e.target.closest("a[href]");
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const rawHref = link.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+      const targetUrl = new URL(link.href, location.href);
+      if (targetUrl.origin !== location.origin || targetUrl.pathname === location.pathname) return;
+      fetchPageDescriptor(targetUrl).catch(() => {});
+    };
+
+    document.addEventListener("pointerenter", prefetchLink, { capture: true, passive: true });
+    document.addEventListener("touchstart", prefetchLink, { capture: true, passive: true });
+
+    // Pre-warm inner hero background images quietly in background
+    setTimeout(() => {
+      Object.values(INNER_HERO_META).forEach((meta) => {
+        if (!meta.bg) return;
+        const img = new Image();
+        img.src = resolvePath(meta.bg);
+      });
+    }, 1500);
 
     document.addEventListener("click", (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {

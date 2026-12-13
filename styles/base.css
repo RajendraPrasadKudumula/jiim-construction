@@ -218,6 +218,7 @@ img {
 
 /* Sections */
 .section {
+  background: #fff;
   padding: clamp(56px, 7vw, 108px) 0;
 }
 
