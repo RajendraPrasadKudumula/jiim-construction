@@ -508,31 +508,33 @@
     return () => observer.disconnect();
   }
 
-  function bindPointerSpotlight(el) {
+  function bindDepthParallax(el, amplitudePx = 8) {
     if (!el || !window.matchMedia || !window.matchMedia("(pointer: fine)").matches) {
       return () => {};
     }
     let rafId = 0;
-    let nextX = "50%";
-    let nextY = "50%";
+    let nextX = "0px";
+    let nextY = "0px";
 
     const commit = () => {
       rafId = 0;
-      el.style.setProperty("--mx", nextX);
-      el.style.setProperty("--my", nextY);
+      el.style.setProperty("--px", nextX);
+      el.style.setProperty("--py", nextY);
     };
 
     const onMove = (e) => {
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      nextX = `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`;
-      nextY = `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`;
+      const dx = (e.clientX - rect.left) / rect.width - 0.5;
+      const dy = (e.clientY - rect.top) / rect.height - 0.5;
+      nextX = `${(-dx * amplitudePx * 2).toFixed(2)}px`;
+      nextY = `${(-dy * amplitudePx * 2).toFixed(2)}px`;
       if (!rafId) rafId = window.requestAnimationFrame(commit);
     };
 
     const onLeave = () => {
-      nextX = "50%";
-      nextY = "50%";
+      nextX = "0px";
+      nextY = "0px";
       if (!rafId) rafId = window.requestAnimationFrame(commit);
     };
 
@@ -566,8 +568,13 @@
     const fullTitle = `${c.titleLine1} ${c.titleLine2}`.trim();
 
     cta.innerHTML = `
-      <div class="cta-spotlight" aria-hidden="true"></div>
-      <div class="cta-grid-lines" aria-hidden="true"></div>
+      <div class="cta-backdrop" aria-hidden="true"></div>
+      <div class="cta-portal-frame" aria-hidden="true">
+        <span class="cta-corner cta-corner--tl"></span>
+        <span class="cta-corner cta-corner--tr"></span>
+        <span class="cta-corner cta-corner--bl"></span>
+        <span class="cta-corner cta-corner--br"></span>
+      </div>
       <div class="container text-center cta-inner">
         <span class="eyebrow cta-eyebrow">
           <span class="cta-rule" aria-hidden="true"></span>
@@ -604,11 +611,11 @@
     }
 
     const stopObserve = observeReveal(cta);
-    const stopSpotlight = bindPointerSpotlight(cta);
+    const stopParallax = bindDepthParallax(cta, 8);
 
     window.__jimCleanupCta = () => {
       stopObserve();
-      stopSpotlight();
+      stopParallax();
       if (primaryBtn) {
         primaryBtn.removeEventListener("pointerenter", onPrimaryEnter);
         primaryBtn.removeEventListener("pointerleave", onPrimaryLeave);
@@ -694,11 +701,30 @@
       if (topBtn) topBtn.addEventListener("click", onTopClick);
 
       const stopObserve = observeReveal(footer);
-      const stopSpotlight = bindPointerSpotlight(footer);
+      let rafFooter = 0;
+      let fX = "50%";
+      let fY = "30%";
+      const hasFine = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      const commitFooter = () => {
+        rafFooter = 0;
+        footer.style.setProperty("--mx", fX);
+        footer.style.setProperty("--my", fY);
+      };
+      const onFooterMove = (e) => {
+        const r = footer.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        fX = `${(((e.clientX - r.left) / r.width) * 100).toFixed(2)}%`;
+        fY = `${(((e.clientY - r.top) / r.height) * 100).toFixed(2)}%`;
+        if (!rafFooter) rafFooter = window.requestAnimationFrame(commitFooter);
+      };
+      if (hasFine) {
+        footer.addEventListener("pointermove", onFooterMove, { passive: true });
+      }
 
       window.__jimCleanupFooter = () => {
         stopObserve();
-        stopSpotlight();
+        if (rafFooter) window.cancelAnimationFrame(rafFooter);
+        if (hasFine) footer.removeEventListener("pointermove", onFooterMove);
         if (topBtn) topBtn.removeEventListener("click", onTopClick);
       };
     }

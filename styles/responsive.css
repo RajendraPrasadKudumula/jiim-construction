@@ -289,7 +289,11 @@
   }
 
   .cta {
-    padding: 64px 0;
+    padding: 44px 0;
+  }
+
+  .cta-portal-frame {
+    inset: 12px;
   }
 
   .cta-rule {
@@ -452,6 +456,12 @@
     transform: scaleX(1) !important;
   }
 
+  .cta-portal-frame {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+  }
+
+  .cta.is-revealed .cta-backdrop,
   .footer-marquee-track {
     animation: none !important;
   }
