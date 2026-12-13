@@ -38,6 +38,15 @@ window.SITE_SETTINGS = {
     url: "pages/contact.html#enquiry"
   },
 
+  headerActions: {
+    visitLabel: "Site Visit",
+    visitAriaLabel: "Schedule a site visit appointment",
+    visitUrl: "pages/contact.html?visit=1#enquiry",
+    whatsappNumber: "919391928599",
+    whatsappAriaLabel: "Chat with JIM Developers on WhatsApp",
+    whatsappMessage: "Hello JIM Developers, I would like to enquire about your projects and schedule an appointment."
+  },
+
   /* Shared Call-To-Action banner shown near the bottom of pages */
   ctaSection: {
     eyebrow: "LET'S BEGIN",

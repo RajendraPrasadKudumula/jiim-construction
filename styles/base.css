@@ -158,6 +158,7 @@ img {
 
 /* Buttons & Links */
 .btn,
+.btn-action-pill,
 .filter-btn,
 .footer-top-btn {
   position: relative;
@@ -172,6 +173,7 @@ img {
 }
 
 .btn > *,
+.btn-action-pill > *,
 .filter-btn > *,
 .footer-top-btn > * {
   position: relative;
@@ -179,6 +181,7 @@ img {
 }
 
 .btn::before,
+.btn-action-pill::before,
 .filter-btn::before,
 .footer-top-btn::before {
   content: "";
@@ -193,12 +196,14 @@ img {
 }
 
 .btn:hover::before,
+.btn-action-pill:hover::before,
 .filter-btn:hover::before,
 .footer-top-btn:hover::before {
   opacity: 1;
 }
 
 .btn::after,
+.btn-action-pill::after,
 .filter-btn::after,
 .footer-top-btn::after {
   content: "";
@@ -223,6 +228,8 @@ img {
 
 .btn:hover::after,
 .btn:focus-visible::after,
+.btn-action-pill:hover::after,
+.btn-action-pill:focus-visible::after,
 .filter-btn:hover::after,
 .filter-btn:focus-visible::after,
 .footer-top-btn:hover::after,
@@ -263,6 +270,7 @@ img {
 }
 
 .btn:active,
+.btn-action-pill:active,
 .filter-btn:active,
 .footer-top-btn:active {
   transform: translateY(0) scale(0.97);

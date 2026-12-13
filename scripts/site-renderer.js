@@ -19,7 +19,8 @@
     }
     const clean = path.replace(/^\.\//, "");
     if (isHttp) {
-      return new URL(clean, siteBaseUrl).pathname;
+      const resolved = new URL(clean, siteBaseUrl);
+      return resolved.pathname + resolved.search + resolved.hash;
     }
     return (document.body.dataset.root || "./") + clean;
   }
@@ -41,7 +42,9 @@
     villas: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12 12 5l9 7"/><path d="M5 10.5V20h14v-9.5"/><path d="M9 20v-4a3 3 0 0 1 6 0v4"/></svg>',
     plots: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 11h18M11 4v16"/></svg>',
     houses: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/><path d="M10 14h4"/></svg>',
-    contact: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
+    contact: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+    calendar: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18"/></svg>',
+    whatsapp: '<svg class="nav-icon nav-icon--wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1.2-.8 1.8.8v1.4a1.5 1.5 0 0 1-1.6 1.5c-4-.3-7.3-3.6-7.6-7.6a1.5 1.5 0 0 1 1.5-1.6H10l.7 1.7-1.2.6Z"/></svg>'
   };
 
   const PORTFOLIO_SUB_IDS = new Set(["projects", "hotels", "villas", "plots", "houses", "sindu-villas"]);
@@ -147,6 +150,18 @@
       })
       .join("");
 
+    const actions = settings.headerActions || {};
+    const waDigits = String(actions.whatsappNumber || "").replace(/\D/g, "");
+    const waHref = waDigits
+      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(actions.whatsappMessage || "Hello JIM Developers")}`
+      : resolvePath("pages/contact.html#enquiry");
+    const waHtml = waDigits
+      ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-action-pill nav-whatsapp" aria-label="${escapeHtml(actions.whatsappAriaLabel || "Chat on WhatsApp")}" title="${escapeHtml(actions.whatsappAriaLabel || "WhatsApp Concierge")}">${NAV_ICONS.whatsapp}<span class="nav-wa-label">WhatsApp</span></a>`
+      : "";
+    const visitHtml = actions.visitUrl
+      ? `<a href="${resolvePath(actions.visitUrl)}" class="btn-action-pill nav-visit" aria-label="${escapeHtml(actions.visitAriaLabel || "Schedule a Site Visit")}" title="${escapeHtml(actions.visitAriaLabel || "Schedule a Site Visit")}">${NAV_ICONS.calendar}<span class="nav-visit-label">${escapeHtml(actions.visitLabel || "Site Visit")}</span></a>`
+      : "";
+
     header.innerHTML = `
       <nav class="navbar container-fluid" aria-label="Main navigation">
         <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
@@ -167,6 +182,10 @@
             ${navItemsHtml}
           </ul>
           <div class="nav-drawer-footer">
+            <div class="nav-quick-actions">
+              ${waHtml}
+              ${visitHtml}
+            </div>
             <a href="${resolvePath(settings.headerButton.url)}" class="btn btn-gold nav-cta" aria-label="${escapeHtml(settings.headerButton.label)}">
               ${buildRollLabelHtml(settings.headerButton.label)}
               <span class="nav-cta-arrow" aria-hidden="true">↗</span>
@@ -1753,7 +1772,7 @@
   }
 
   function initButtonEffects() {
-    const BUTTON_SELECTOR = ".btn, .filter-btn, .footer-top-btn";
+    const BUTTON_SELECTOR = ".btn, .btn-action-pill, .filter-btn, .footer-top-btn";
     let rafId = 0;
     let activeBtn = null;
     let nextBx = "50%";
