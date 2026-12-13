@@ -72,7 +72,7 @@
       <nav class="navbar container-fluid" aria-label="Main navigation">
         <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
           <span class="brand-mark">
-            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="72" height="54">
+            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="72" height="56">
           </span>
           <span class="brand-wordmark">
             ${escapeHtml(settings.brand.nameFirst)} <b>${escapeHtml(settings.brand.nameSecond)}</b>

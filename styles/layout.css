@@ -170,7 +170,7 @@
 
 .brand-mark {
   width: 72px;
-  height: 54px;
+  height: 56px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -178,7 +178,7 @@
 
 .brand-mark img {
   width: 72px;
-  height: 54px;
+  height: 56px;
   object-fit: contain;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
