@@ -32,6 +32,106 @@
   backface-visibility: hidden;
 }
 
+/* Luxury Hero Scroll Cue */
+.hero-scroll-cue {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(248, 246, 240, 0.78);
+  font-family: "Montserrat", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.hero-scroll-cue:hover {
+  color: var(--gold);
+  transform: translate(-50%, 2px);
+}
+
+.hero-scroll-line {
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(180deg, var(--gold), rgba(198, 166, 103, 0));
+  animation: heroScrollPulse 1.9s ease-in-out infinite;
+}
+
+@keyframes heroScrollPulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scaleY(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* Architectural Brand Ticker Strip */
+.brand-ticker {
+  background: #0b1f18;
+  border-top: 1px solid rgba(198, 166, 103, 0.2);
+  border-bottom: 1px solid rgba(198, 166, 103, 0.2);
+  overflow: hidden;
+  padding: 13px 0;
+  user-select: none;
+}
+
+.brand-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: tickerScroll 32s linear infinite;
+}
+
+.brand-ticker:hover .brand-ticker-track {
+  animation-play-state: paused;
+}
+
+.brand-ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-right: 32px;
+  white-space: nowrap;
+  font-family: "Montserrat", sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 240, 0.78);
+}
+
+.brand-ticker-dot {
+  color: var(--gold);
+  font-size: 8px;
+}
+
+@keyframes tickerScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-line,
+  .brand-ticker-track {
+    animation: none;
+  }
+}
+
 /* Brand Identity ("The Signature Wing") */
 .jim-brand {
   --jim-forest: #102820;
@@ -252,10 +352,29 @@
 }
 
 .project-card {
+  position: relative;
   background: #fff;
   border: 1px solid #e5e9e5;
-  transition: transform 0.3s, box-shadow 0.3s;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
   overflow: hidden;
+}
+
+.project-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.project-card:hover::before {
+  transform: scaleX(1);
 }
 
 .project-card[hidden] {
@@ -264,7 +383,18 @@
 
 .project-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 15px 35px rgba(12, 36, 19, 0.09);
+  border-color: rgba(198, 166, 103, 0.45);
+  box-shadow: 0 18px 38px rgba(12, 36, 19, 0.11);
+}
+
+.project-card:hover .text-link span {
+  display: inline-block;
+  transform: translate(2px, -2px);
+}
+
+.text-link span {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-photo {
@@ -356,11 +486,19 @@
 
 /* Info Panels */
 .info-panel {
+  position: relative;
   padding: 36px;
   background: #fff;
   border: 1px solid #e0e6df;
   height: 100%;
   min-height: 215px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.info-panel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(198, 166, 103, 0.5);
+  box-shadow: 0 14px 30px rgba(16, 40, 32, 0.07);
 }
 
 .info-panel h3 {

@@ -72,7 +72,7 @@
       <nav class="navbar container-fluid" aria-label="Main navigation">
         <a class="navbar-brand" href="${resolvePath(settings.brand.homeUrl)}">
           <span class="brand-mark">
-            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="82" height="65">
+            <img id="navBrandLogo" src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="76" height="60">
           </span>
           <span class="brand-wordmark">
             ${escapeHtml(settings.brand.nameFirst)} <b>${escapeHtml(settings.brand.nameSecond)}</b>
@@ -93,6 +93,7 @@
           </a>
         </div>
       </nav>
+      <span class="header-scroll-progress" id="headerScrollProgress" aria-hidden="true"></span>
     `;
 
     initHeaderBehavior(header);
@@ -130,8 +131,14 @@
       });
     }
 
+    const progressBar = document.getElementById("headerScrollProgress");
     const onScroll = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 14);
+      if (progressBar) {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        progressBar.style.transform = `scaleX(${ratio})`;
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -292,14 +299,9 @@
       <div class="jim-preloader-backdrop"></div>
       <div class="jim-preloader-stage">
         <div class="jim-preloader-logo">
-          <!-- Stage 2: Deep green plaque fill -->
+          <!-- Stage 2: Deep green plaque backdrop & single decoded SVG emblem -->
           <div class="jim-preloader-plaque-bg"></div>
-          <!-- Stage 2: Towers & upper plaque -->
-          <img class="jim-preloader-layer jim-layer-towers" src="${logoSrc}" alt="">
-          <!-- Stage 3: Sweeping wings & arc -->
-          <img class="jim-preloader-layer jim-layer-wings" src="${logoSrc}" alt="">
-          <!-- Stage 4: Full emblem + JIM DEVELOPERS text -->
-          <img class="jim-preloader-layer jim-layer-text" src="${logoSrc}" alt="">
+          <img class="jim-preloader-img" src="${logoSrc}" alt="">
           <!-- Stage 1: Golden border draws first around exact plaque bounds -->
           <svg class="jim-preloader-border-svg" viewBox="0 0 692 504" aria-hidden="true">
             <defs>
@@ -334,63 +336,79 @@
     document.body.appendChild(preloader);
 
     const introLogo = preloader.querySelector(".jim-preloader-logo");
-    const minShowcaseDelay = new Promise((resolve) => setTimeout(resolve, 3350));
-    const mainImg = preloader.querySelector(".jim-layer-text");
-    const logoReady = mainImg && mainImg.decode
-      ? Promise.race([mainImg.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 500))])
-      : Promise.resolve();
+    const mainImg = preloader.querySelector(".jim-preloader-img");
+    const logoReady = Promise.all([
+      mainImg && mainImg.decode
+        ? Promise.race([mainImg.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 350))])
+        : Promise.resolve(),
+      navLogoImg.decode
+        ? Promise.race([navLogoImg.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 350))])
+        : Promise.resolve()
+    ]);
     const domReady =
       document.readyState === "complete" || document.readyState === "interactive"
         ? Promise.resolve()
         : new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
 
-    Promise.all([domReady, logoReady, minShowcaseDelay]).then(() => {
+    Promise.all([domReady, logoReady]).then(() => {
       if (!document.body.contains(preloader) || !introLogo) return;
 
-      const fromRect = introLogo.getBoundingClientRect();
-      const toRect = navLogoImg.getBoundingClientRect();
-
-      if (fromRect.width === 0 || toRect.width === 0) {
-        navLogoImg.style.opacity = "";
-        header.classList.remove("is-intro-active");
-        preloader.remove();
-        return;
-      }
-
-      const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
-      const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
-      const scale = toRect.width / fromRect.width;
-
-      preloader.classList.add("is-fading-backdrop");
-      void preloader.offsetWidth;
-      preloader.classList.add("is-flying");
-
-      introLogo.style.transition = "transform 1350ms cubic-bezier(0.22, 1, 0.36, 1), filter 1350ms ease";
-      introLogo.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+      // Trigger CSS animations synchronously only after image decode finishes (zero stutter)
+      requestAnimationFrame(() => {
+        preloader.classList.add("is-animating");
+      });
 
       setTimeout(() => {
-        header.classList.remove("is-intro-active");
-      }, 640);
+        if (!document.body.contains(preloader) || !introLogo) return;
 
-      let finished = false;
-      const finishIntro = () => {
-        if (finished) return;
-        finished = true;
-        navLogoImg.style.opacity = "";
-        header.classList.remove("is-intro-active");
-        requestAnimationFrame(() => {
+        const fromRect = introLogo.getBoundingClientRect();
+        const toRect = navLogoImg.getBoundingClientRect();
+
+        if (fromRect.width === 0 || toRect.width === 0) {
+          navLogoImg.style.opacity = "";
+          header.classList.remove("is-intro-active");
           preloader.remove();
-        });
-      };
+          return;
+        }
 
-      introLogo.addEventListener(
-        "transitionend",
-        (e) => {
-          if (e.propertyName === "transform") finishIntro();
-        },
-        { once: true }
-      );
-      setTimeout(finishIntro, 1480);
+        const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+        const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+        const scale = toRect.width / fromRect.width;
+
+        preloader.classList.add("is-fading-backdrop");
+        void preloader.offsetWidth;
+        preloader.classList.add("is-flying");
+
+        introLogo.style.transition = "transform 850ms cubic-bezier(0.22, 1, 0.36, 1)";
+        introLogo.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+
+        setTimeout(() => {
+          header.classList.remove("is-intro-active");
+        }, 380);
+
+        let finished = false;
+        const finishIntro = () => {
+          if (finished) return;
+          finished = true;
+          navLogoImg.style.opacity = "1";
+          header.classList.remove("is-intro-active");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              navLogoImg.style.opacity = "";
+              preloader.remove();
+            });
+          });
+        };
+
+        introLogo.addEventListener(
+          "transitionend",
+          (e) => {
+            if (e.propertyName === "transform") finishIntro();
+          },
+          { once: true }
+        );
+        setTimeout(finishIntro, 940);
+      }, 1360);
     });
   }
 
