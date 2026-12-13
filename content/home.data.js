@@ -168,36 +168,5 @@ window.HOME_CONTENT = {
         linkText: "Explore"
       }
     ]
-  },
-
-  /* 4. Project Spotlight (Sindu Villas) */
-  spotlight: {
-    sectionEyebrow: "PROJECT SPOTLIGHT",
-    sectionTitle: "A new perspective on living.",
-    image: "assets/images/projects/sindu-villas.jpg",
-    imageAlt: "Illustrative luxury villa architecture",
-    eyebrow: "FEATURED DEVELOPMENT · TIRUPATI",
-    title: "Sindu Villas",
-    description: "3BHK & 4BHK podium villas thoughtfully planned with elevated living areas, dedicated dining, a pooja room, balconies and more.",
-    features: [
-      "PODIUM VILLA CONCEPT",
-      "EAST & WEST FACING OPTIONS"
-    ],
-    buttonText: "Discover the Project ↗",
-    buttonUrl: "pages/sindu-villas.html"
-  },
-
-  /* 5. Our Commitments (Dark Green 6-Tile Grid) */
-  commitments: {
-    eyebrow: "OUR COMMITMENTS",
-    title: "Built around what matters.",
-    items: [
-      { number: "01", title: "Thoughtful Planning" },
-      { number: "02", title: "Quality-Focused Construction" },
-      { number: "03", title: "Contemporary Architecture" },
-      { number: "04", title: "Customer-Centric Approach" },
-      { number: "05", title: "Functional Living Spaces" },
-      { number: "06", title: "Long-Term Value" }
-    ]
   }
 };

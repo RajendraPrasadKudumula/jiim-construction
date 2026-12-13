@@ -759,49 +759,6 @@
         </div>
       `;
     }
-
-    const spotlightEl = document.getElementById("homeSpotlight");
-    if (spotlightEl && data.spotlight) {
-      const s = data.spotlight;
-      spotlightEl.innerHTML = `
-        <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">${escapeHtml(s.sectionEyebrow)}</span>
-            <h2>${escapeHtml(s.sectionTitle)}</h2>
-          </div>
-          <div class="split-grid">
-            <div>
-              <img class="wide-image" src="${resolvePath(s.image)}" alt="${escapeHtml(s.imageAlt)}" loading="lazy">
-            </div>
-            <div>
-              <span class="eyebrow">${escapeHtml(s.eyebrow)}</span>
-              <h2 class="display-heading">${escapeHtml(s.title)}</h2>
-              <p>${escapeHtml(s.description)}</p>
-              ${s.features.map((feat) => `<div class="feature-line">${escapeHtml(feat)} <span>↗</span></div>`).join("")}
-              <a class="btn btn-darkgreen mt-4" href="${resolvePath(s.buttonUrl)}">${escapeHtml(s.buttonText)}</a>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    const commitmentsEl = document.getElementById("homeCommitments");
-    if (commitmentsEl && data.commitments) {
-      const cm = data.commitments;
-      commitmentsEl.innerHTML = `
-        <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">${escapeHtml(cm.eyebrow)}</span>
-            <h2>${escapeHtml(cm.title)}</h2>
-          </div>
-          <div class="values-grid">
-            ${cm.items
-              .map((item) => `<div class="value-item"><span>${escapeHtml(item.number)}</span><h3>${escapeHtml(item.title)}</h3></div>`)
-              .join("")}
-          </div>
-        </div>
-      `;
-    }
   }
 
   const INNER_HERO_META = {
