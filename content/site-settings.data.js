@@ -16,7 +16,7 @@ window.SITE_SETTINGS = {
     nameFirst: "JIM",
     nameSecond: "DEVELOPERS",
     tagline: "DESIGNING DREAMS AND BUILDING LEGACIES",
-    logo: "assets/images/logo/jim-logo.png",
+    logo: "assets/images/logo/jim-logo-emblem.svg",
     logoAlt: "JIM Developers Logo",
     homeUrl: "index.html"
   },

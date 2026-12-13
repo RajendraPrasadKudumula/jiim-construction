@@ -123,8 +123,8 @@
 
   .brand-mark,
   .brand-mark img {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 42px;
   }
 
   .navbar-brand {
@@ -217,6 +217,11 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .jim-preloader {
