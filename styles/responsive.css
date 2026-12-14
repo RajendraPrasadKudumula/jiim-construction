@@ -190,6 +190,10 @@
   }
 
   /* Inline Portfolio Category Grid inside Curtain */
+  .navbar-collapse:not(.show) * {
+    pointer-events: none !important;
+  }
+
   .nav-mega-drawer {
     position: static;
     width: 100%;
@@ -197,8 +201,8 @@
     padding: 12px;
     transform: none;
     opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+    visibility: inherit;
+    pointer-events: inherit;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.03);
     box-shadow: none;
@@ -275,8 +279,11 @@
   .split-grid,
   .split-grid--equal,
   .split-grid--contact,
+  .cat-overview-grid,
   .about-hero-grid,
   .about-philo-grid,
+  .sv-dossier-grid,
+  .sv-location-grid,
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -287,6 +294,8 @@
   }
 
   .grid-3,
+  .focus-grid,
+  .sv-chapters-grid,
   .values-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -603,6 +612,70 @@
     margin: 12px auto 0;
     padding-top: 8px;
   }
+
+  .cat-specs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cat-overview-badge {
+    left: 18px;
+    bottom: 18px;
+    font-size: 9px;
+    padding: 6px 11px;
+  }
+
+  .gallery-header {
+    align-items: flex-start;
+  }
+
+  .gallery-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .gallery-filters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .gallery-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 6px 12px;
+  }
+
+  .gallery-card {
+    width: clamp(230px, 68vw, 300px);
+  }
+
+  .gallery-track {
+    gap: 12px;
+  }
+
+  .gallery-stage-viewport::before,
+  .gallery-stage-viewport::after {
+    width: 24px;
+  }
+
+  .jim-lightbox-nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .focus-grid,
+  .sv-chapters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sv-orient-panel {
+    padding: 20px 18px;
+  }
 }
 
 @media (max-width: 420px) {
@@ -658,6 +731,16 @@
   .filter-btn.active,
   .is-slicing::after {
     animation: none !important;
+  }
+
+  .gallery-card-inner,
+  .cat-overview-frame {
+    transform: none !important;
+  }
+
+  .focus-card::before,
+  .sv-chapter-card::after {
+    transform: scaleX(1) !important;
   }
 
   .jim-preloader {

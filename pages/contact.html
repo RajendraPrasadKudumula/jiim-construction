@@ -35,24 +35,29 @@
           <div id="contactDetails"></div>
 
           <div class="form-panel">
-            <span class="eyebrow" id="contactFormEyebrow">PROPERTY ENQUIRY</span>
+            <span class="eyebrow" id="contactFormEyebrow">INTERACTIVE ENQUIRY DESK</span>
             <h2 id="contactFormTitle">Tell us what you're looking for.</h2>
             <form class="enquiry-form" id="enquiry" name="jim-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field">
               <input type="hidden" name="form-name" value="jim-enquiry">
               <p class="d-none"><label>Do not fill this out <input name="bot-field"></label></p>
 
+              <div class="contact-pill-block">
+                <span class="contact-block-label">Select Your Interest *</span>
+                <div class="contact-pill-group" id="contactInterestPills" role="group" aria-label="Quick property selection"></div>
+              </div>
+
               <div class="form-grid">
                 <div>
                   <label for="fullName">Full Name *</label>
-                  <input id="fullName" name="fullName" class="form-control" autocomplete="name" required minlength="2">
+                  <input id="fullName" name="fullName" class="form-control" autocomplete="name" required minlength="2" placeholder="Your full name">
                 </div>
                 <div>
                   <label for="mobile">Mobile Number *</label>
-                  <input id="mobile" name="mobile" class="form-control" type="tel" inputmode="tel" pattern="[0-9+() -]{10,18}" required autocomplete="tel">
+                  <input id="mobile" name="mobile" class="form-control" type="tel" inputmode="tel" pattern="[0-9+\(\)\s\-]{10,18}" required autocomplete="tel" placeholder="+91 98765 43210">
                 </div>
                 <div>
                   <label for="email">Email Address *</label>
-                  <input id="email" name="email" class="form-control" type="email" required autocomplete="email">
+                  <input id="email" name="email" class="form-control" type="email" required autocomplete="email" placeholder="you@example.com">
                 </div>
                 <div>
                   <label for="property">Interested Property Type *</label>
@@ -60,13 +65,23 @@
                     <option value="">Choose a category</option>
                   </select>
                 </div>
-                <div class="form-field--full">
+                <div>
                   <label for="location">Preferred Location</label>
                   <input id="location" name="location" class="form-control" placeholder="e.g. Tirupati">
                 </div>
+                <div id="visitSlotGroup">
+                  <label for="visitSlot">Preferred Call / Visit Window</label>
+                  <select id="visitSlot" name="visitSlot" class="form-select">
+                    <option value="Flexible / Any Time">Flexible / Any Time</option>
+                  </select>
+                </div>
                 <div class="form-field--full">
-                  <label for="message">Your Message *</label>
-                  <textarea id="message" name="message" class="form-control" rows="5" required minlength="10" placeholder="Tell us about your requirements..."></textarea>
+                  <div class="contact-prompt-head">
+                    <label for="message">Your Message *</label>
+                    <span class="contact-char-hint" id="contactCharHint">Quick templates below</span>
+                  </div>
+                  <div class="contact-chip-group" id="contactPromptChips" role="group" aria-label="Message quick templates"></div>
+                  <textarea id="message" name="message" class="form-control" rows="4" required minlength="10" placeholder="Tell us about your requirements, preferred facing or timeline..."></textarea>
                 </div>
                 <div class="form-field--full">
                   <button type="submit" id="contactSubmitBtn" class="btn btn-darkgreen">Send Enquiry ↗</button>
@@ -74,6 +89,7 @@
                 </div>
               </div>
             </form>
+            <div class="form-success-card d-none" id="formSuccessCard" aria-live="polite"></div>
           </div>
         </div>
       </div>

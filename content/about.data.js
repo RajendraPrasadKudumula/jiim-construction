@@ -27,7 +27,7 @@ window.ABOUT_CONTENT = {
   story: {
     image: "assets/images/pages/about-architecture.jpg",
     imageAlt: "JIM Developers contemporary stone pavilion and water courtyard",
-    detailImage: "assets/images/projects/sindu-villas.jpg",
+    detailImage: "assets/images/projects/sindu-villas/sindu-villas.jpg",
     detailImageAlt: "Contemporary sunlit villa living space",
     detailBadge: "ARCHITECTURAL CRAFT",
     eyebrow: "WHO WE ARE",

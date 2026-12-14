@@ -135,7 +135,7 @@ window.HOME_CONTENT = {
         eyebrow: "JIM DEVELOPERS",
         title: "Hospitality",
         description: "Spaces designed for memorable stays and lasting impressions.",
-        image: "assets/images/projects/hospitality.jpg",
+        image: "assets/images/projects/hotels/hospitality.jpg",
         imageAlt: "Hotels & Hospitality",
         url: "pages/hotels.html",
         linkText: "Explore"
@@ -144,7 +144,7 @@ window.HOME_CONTENT = {
         eyebrow: "JIM DEVELOPERS",
         title: "Luxury Villas",
         description: "Considered residences with elevated architectural detail.",
-        image: "assets/images/projects/luxury-villas.jpg",
+        image: "assets/images/projects/villas/luxury-villas.jpg",
         imageAlt: "Luxury Villas",
         url: "pages/villas.html",
         linkText: "Explore"
@@ -153,7 +153,7 @@ window.HOME_CONTENT = {
         eyebrow: "JIM DEVELOPERS",
         title: "Residential Plots",
         description: "The foundations for tomorrow’s communities.",
-        image: "assets/images/projects/residential-plots.jpg",
+        image: "assets/images/projects/plots/residential-plots.jpg",
         imageAlt: "Residential Plots",
         url: "pages/plots.html",
         linkText: "Explore"
@@ -162,7 +162,7 @@ window.HOME_CONTENT = {
         eyebrow: "JIM DEVELOPERS",
         title: "Residential Houses",
         description: "Homes shaped around the way people live.",
-        image: "assets/images/projects/residential-houses.jpg",
+        image: "assets/images/projects/houses/residential-houses.jpg",
         imageAlt: "Residential Houses",
         url: "pages/houses.html",
         linkText: "Explore"

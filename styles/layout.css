@@ -704,6 +704,10 @@ main.is-entering > section:not(.inner-hero):not(.jim-video-hero) {
   height: 18px;
 }
 
+.nav-item--has-menu:not(.is-open) .nav-mega-drawer * {
+  pointer-events: none;
+}
+
 .nav-item--has-menu.is-open .nav-mega-drawer {
   opacity: 1;
   visibility: visible;
@@ -1070,6 +1074,7 @@ main.is-entering > section:not(.inner-hero):not(.jim-video-hero) {
 .inner-hero .eyebrow,
 .inner-hero h1,
 .inner-hero p,
+.inner-hero-actions,
 .inner-hero-meta {
   animation: jimInnerHeroUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -1077,6 +1082,7 @@ main.is-entering > section:not(.inner-hero):not(.jim-video-hero) {
 .inner-hero .eyebrow { animation-delay: 0.05s; }
 .inner-hero h1 { animation-delay: 0.1s; }
 .inner-hero p { animation-delay: 0.15s; }
+.inner-hero-actions { animation-delay: 0.19s; }
 .inner-hero-meta { animation-delay: 0.2s; }
 
 @keyframes jimInnerHeroUp {
@@ -1131,6 +1137,14 @@ main.is-entering > section:not(.inner-hero):not(.jim-video-hero) {
   max-width: 650px;
   font-size: 16px;
   margin-bottom: 0;
+}
+
+.inner-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
 }
 
 .inner-hero-meta {

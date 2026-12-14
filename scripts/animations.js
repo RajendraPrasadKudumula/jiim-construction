@@ -14,10 +14,10 @@ window.initScrollAnimations = function () {
   if (prefersReduced || typeof IntersectionObserver === "undefined") return;
 
   const REVEAL_SELECTOR =
-    ".section-heading, .brand-intro, .project-card, .info-panel, .value-item, .split-grid > div, .feature-line, .contact-detail, .form-panel, .map-frame, .about-collage, .about-trait-pill, .about-pillar-card, .about-principle-card, .about-philo-media";
+    ".section-heading, .brand-intro, .project-card, .info-panel, .value-item, .split-grid > div, .feature-line, .contact-detail, .contact-card, .form-panel, .map-frame, .about-collage, .about-trait-pill, .about-pillar-card, .about-principle-card, .about-philo-media, .cat-overview-media, .cat-overview-copy, .cat-spec-tile, .gallery-header, .focus-head-row, .focus-card, .sv-chapter-card, .sv-amenity-pill, .sv-dossier-card, .sv-orient-panel, .sv-location-copy";
 
   const targets = Array.from(document.querySelectorAll(REVEAL_SELECTOR)).filter(
-    (el) => !el.classList.contains("reveal-item")
+    (el) => !el.classList.contains("is-revealed")
   );
 
   if (!targets.length) return;

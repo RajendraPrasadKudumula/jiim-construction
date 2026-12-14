@@ -69,19 +69,19 @@
   const PORTFOLIO_CARDS = {
     hotels: {
       subtitle: "Hospitality & stays",
-      image: "assets/images/projects/hospitality.jpg"
+      image: "assets/images/projects/hotels/hospitality.jpg"
     },
     villas: {
       subtitle: "Featuring Sindu Villas",
-      image: "assets/images/projects/luxury-villas.jpg"
+      image: "assets/images/projects/villas/luxury-villas.jpg"
     },
     plots: {
       subtitle: "Planned land parcels",
-      image: "assets/images/projects/residential-plots.jpg"
+      image: "assets/images/projects/plots/residential-plots.jpg"
     },
     houses: {
       subtitle: "Custom homes",
-      image: "assets/images/projects/residential-houses.jpg"
+      image: "assets/images/projects/houses/residential-houses.jpg"
     }
   };
 
@@ -340,6 +340,7 @@
     let progressRaf = 0;
     const onScroll = () => {
       const y = window.scrollY;
+      setMegaOpen(false);
       const nextScrolled = isScrolled ? y > 8 : y > 26;
       applyScrolledState(nextScrolled);
       if (!progressRaf) {
@@ -1232,7 +1233,7 @@
     },
     projects: {
       fx: "blueprint",
-      bg: "assets/images/projects/sindu-villas.jpg",
+      bg: "assets/images/projects/sindu-villas/sindu-villas.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects" }],
       stats: [
         { icon: "grid", value: "4 Asset Verticals", label: "Hotels · Villas · Plots · Homes" },
@@ -1242,7 +1243,7 @@
     },
     hotels: {
       fx: "blueprint",
-      bg: "assets/images/projects/hospitality.jpg",
+      bg: "assets/images/projects/hotels/hospitality.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Hotels" }],
       stats: [
         { icon: "pillar", value: "JIM Hotels", label: "Boutique & Business Hospitality" },
@@ -1252,7 +1253,7 @@
     },
     villas: {
       fx: "blueprint",
-      bg: "assets/images/projects/luxury-villas.jpg",
+      bg: "assets/images/projects/villas/luxury-villas.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Luxury Villas" }],
       stats: [
         { icon: "crest", value: "Podium Villas", label: "Elevated Private Courtyards" },
@@ -1262,7 +1263,7 @@
     },
     plots: {
       fx: "blueprint",
-      bg: "assets/images/projects/residential-plots.jpg",
+      bg: "assets/images/projects/plots/residential-plots.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Residential Plots" }],
       stats: [
         { icon: "grid", value: "Clean Layouts", label: "Wide Boulevards & Drainage" },
@@ -1272,7 +1273,7 @@
     },
     houses: {
       fx: "blueprint",
-      bg: "assets/images/projects/residential-houses.jpg",
+      bg: "assets/images/projects/houses/residential-houses.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Residential Houses" }],
       stats: [
         { icon: "ruler", value: "Custom Build", label: "Independent & Duplex Homes" },
@@ -1282,7 +1283,7 @@
     },
     "sindu-villas": {
       fx: "blueprint",
-      bg: "assets/images/projects/sindu-villas.jpg",
+      bg: "assets/images/projects/sindu-villas/sindu-villas.jpg",
       crumbs: [
         { label: "Home", url: "index.html" },
         { label: "Luxury Villas", url: "pages/villas.html" },
@@ -1350,6 +1351,11 @@
             .join("")}</div>`
         : "";
 
+    const heroBtnHtml =
+      hero.buttonText && hero.buttonUrl
+        ? `<div class="inner-hero-actions"><a class="btn btn-gold" href="${resolvePath(hero.buttonUrl)}">${escapeHtml(hero.buttonText)}</a></div>`
+        : "";
+
     const pillsHtml =
       !statsHtml && meta && meta.pills && meta.pills.length
         ? `<div class="inner-hero-meta">${meta.pills
@@ -1366,6 +1372,7 @@
             <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
             <h1>${escapeHtml(hero.title)}</h1>
             <p>${escapeHtml(hero.description)}</p>
+            ${heroBtnHtml}
           </div>
           ${statsHtml}
         </div>
@@ -1378,6 +1385,7 @@
           <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
           <h1>${escapeHtml(hero.title)}</h1>
           <p>${escapeHtml(hero.description)}</p>
+          ${heroBtnHtml}
           ${pillsHtml}
         </div>
       `;
@@ -2051,53 +2059,619 @@
     }
   }
 
+  function renderCategoryOverview(overviewEl, o) {
+    if (!overviewEl || !o) return;
+    const specsHtml =
+      Array.isArray(o.specs) && o.specs.length
+        ? `<div class="cat-specs-grid">
+            ${o.specs
+              .map(
+                (spec) => `
+                  <div class="cat-spec-tile">
+                    <span class="cat-spec-icon">${getAboutIcon(spec.icon)}</span>
+                    <div>
+                      <span class="cat-spec-label">${escapeHtml(spec.label)}</span>
+                      <span class="cat-spec-value">${escapeHtml(spec.value)}</span>
+                    </div>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>`
+        : "";
+
+    overviewEl.innerHTML = `
+      <div class="container">
+        <div class="cat-overview-grid">
+          <div class="cat-overview-media">
+            <div class="cat-overview-frame">
+              <div class="cat-overview-photo-wrap">
+                <img width="1100" height="733" decoding="async" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="eager">
+              </div>
+              <span class="card-corner card-corner--tr" aria-hidden="true"></span>
+              <span class="card-corner card-corner--bl" aria-hidden="true"></span>
+              ${o.caption ? `<span class="cat-overview-badge">${escapeHtml(o.caption)}</span>` : ""}
+            </div>
+          </div>
+          <div class="cat-overview-copy">
+            <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
+            <h2 class="display-heading">${escapeHtml(o.title)}</h2>
+            <p>${escapeHtml(o.description)}</p>
+            ${specsHtml}
+            ${o.buttonText ? `<a class="btn btn-darkgreen mt-4" href="${resolvePath(o.buttonUrl)}">${escapeHtml(o.buttonText)}</a>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  let lightboxState = null;
+
+  function ensureGalleryLightbox() {
+    if (lightboxState) return lightboxState;
+
+    const modal = document.createElement("div");
+    modal.className = "jim-lightbox";
+    modal.id = "jimLightbox";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-hidden", "true");
+    modal.setAttribute("aria-label", "Architectural gallery preview");
+    modal.innerHTML = `
+      <div class="jim-lightbox-dialog">
+        <div class="jim-lightbox-top">
+          <span class="jim-lightbox-tag" data-lb-tag></span>
+          <span class="jim-lightbox-count" data-lb-count>01 / 01</span>
+          <button type="button" class="jim-lightbox-close" data-lb-close aria-label="Close gallery viewer">×</button>
+        </div>
+        <div class="jim-lightbox-media">
+          <img src="" alt="" data-lb-img>
+          <button type="button" class="jim-lightbox-nav jim-lightbox-nav--prev" data-lb-prev aria-label="Previous image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="jim-lightbox-nav jim-lightbox-nav--next" data-lb-next aria-label="Next image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="jim-lightbox-meta">
+          <h3 data-lb-title></h3>
+          <p data-lb-caption></p>
+        </div>
+        <div class="jim-lightbox-thumbs" data-lb-thumbs></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const imgEl = modal.querySelector("[data-lb-img]");
+    const tagEl = modal.querySelector("[data-lb-tag]");
+    const countEl = modal.querySelector("[data-lb-count]");
+    const titleEl = modal.querySelector("[data-lb-title]");
+    const captionEl = modal.querySelector("[data-lb-caption]");
+    const thumbsEl = modal.querySelector("[data-lb-thumbs]");
+
+    const state = {
+      modal,
+      items: [],
+      index: 0,
+      open(items, startIndex = 0) {
+        if (!Array.isArray(items) || !items.length) return;
+        this.items = items;
+        this.index = ((startIndex % items.length) + items.length) % items.length;
+        thumbsEl.innerHTML = items
+          .map(
+            (item, i) => `
+              <button type="button" class="jim-lightbox-thumb${i === this.index ? " is-active" : ""}" data-lb-thumb="${i}" aria-label="View ${escapeHtml(item.title)}">
+                <img src="${resolvePath(item.src)}" alt="" loading="lazy">
+              </button>
+            `
+          )
+          .join("");
+        this.updateView();
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.documentElement.style.overflow = "hidden";
+      },
+      close() {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.documentElement.style.overflow = "";
+      },
+      step(delta) {
+        if (!this.items.length) return;
+        this.index = ((this.index + delta) % this.items.length + this.items.length) % this.items.length;
+        this.updateView();
+      },
+      updateView() {
+        const item = this.items[this.index];
+        if (!item) return;
+        imgEl.src = resolvePath(item.src);
+        imgEl.alt = item.title || "Architectural preview";
+        tagEl.textContent = item.tag || "ARCHITECTURAL VIEW";
+        countEl.textContent = `${String(this.index + 1).padStart(2, "0")} / ${String(this.items.length).padStart(2, "0")}`;
+        titleEl.textContent = item.title || "";
+        captionEl.textContent = item.caption || "";
+        thumbsEl.querySelectorAll(".jim-lightbox-thumb").forEach((btn, idx) => {
+          btn.classList.toggle("is-active", idx === this.index);
+        });
+      }
+    };
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal || e.target.closest("[data-lb-close]")) {
+        state.close();
+        return;
+      }
+      if (e.target.closest("[data-lb-prev]")) {
+        state.step(-1);
+        return;
+      }
+      if (e.target.closest("[data-lb-next]")) {
+        state.step(1);
+        return;
+      }
+      const thumb = e.target.closest("[data-lb-thumb]");
+      if (thumb) {
+        state.index = Number(thumb.dataset.lbThumb) || 0;
+        state.updateView();
+      }
+    });
+
+    let touchStartX = 0;
+    const mediaBox = modal.querySelector(".jim-lightbox-media");
+    mediaBox.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+    mediaBox.addEventListener(
+      "touchend",
+      (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 42) state.step(dx < 0 ? 1 : -1);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") state.close();
+      else if (e.key === "ArrowLeft") state.step(-1);
+      else if (e.key === "ArrowRight") state.step(1);
+    });
+
+    lightboxState = state;
+    return state;
+  }
+
+  function renderSpaceGallery(galleryEl, g) {
+    if (!galleryEl) return;
+    if (typeof window.__jimCleanupGallery === "function") {
+      window.__jimCleanupGallery();
+      window.__jimCleanupGallery = null;
+    }
+
+    const items = g && Array.isArray(g.items) ? g.items.filter((it) => it && it.src) : [];
+    if (!items.length) {
+      galleryEl.classList.add("d-none");
+      return;
+    }
+    galleryEl.classList.remove("d-none");
+
+    galleryEl.innerHTML = `
+      <div class="container">
+        <div class="gallery-header">
+          <div class="gallery-head-copy">
+            <span class="eyebrow">${escapeHtml(g.eyebrow || "ARCHITECTURAL GALLERY")}</span>
+            <h2>${escapeHtml(g.title || "Spaces in motion.")}</h2>
+            ${g.subtitle ? `<p class="gallery-subtitle">${escapeHtml(g.subtitle)}</p>` : ""}
+          </div>
+          <div class="gallery-controls">
+            <div class="gallery-counter gallery-counter--pill" aria-live="polite">
+              <span data-gallery-idx>01</span><span class="gallery-counter-sep">/</span><span class="gallery-counter-total" data-gallery-total>${String(items.length).padStart(2, "0")}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-stage-viewport" data-gallery-viewport>
+        <div class="gallery-track" data-gallery-track></div>
+      </div>
+
+      <div class="container gallery-stage-foot">
+        <div class="gallery-active-readout">
+          <span class="gallery-active-dot" aria-hidden="true"></span>
+          <span data-gallery-active-title>${escapeHtml(items[0].title || "")}</span>
+        </div>
+        <span class="gallery-stage-hint">AUTO-SCROLLING · DRAG OR CLICK FRAME TO INSPECT</span>
+      </div>
+    `;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const viewport = galleryEl.querySelector("[data-gallery-viewport]");
+    const track = galleryEl.querySelector("[data-gallery-track]");
+    const idxEl = galleryEl.querySelector("[data-gallery-idx]");
+    const totalEl = galleryEl.querySelector("[data-gallery-total]");
+    const activeTitleEl = galleryEl.querySelector("[data-gallery-active-title]");
+
+    const activeItems = items.slice();
+    let cardEls = [];
+    let cardWidth = 340;
+    let cardGap = 18;
+    let cardStride = 358;
+    let viewportWidth = viewport.clientWidth || 1200;
+    let periodWidth = 1000;
+    let offset = 0;
+    let velocity = 0;
+    let isHovered = false;
+    let isDragging = false;
+    const isAutoPlay = !prefersReduced;
+    let isInView = true;
+    let rafId = 0;
+    let lastTs = 0;
+    let speedBlend = 1;
+    let lastFocusedKey = "";
+    let lastFocusedCard = null;
+    let dragStartX = 0;
+    let dragLastX = 0;
+    let dragMoved = 0;
+    let pressedCard = null;
+    let capturedPointerId = null;
+
+    const buildCardHtml = (item, origIdx, isClone) => `
+      <article class="gallery-card" data-orig-idx="${origIdx}"${isClone ? ' aria-hidden="true"' : ' tabindex="0" role="button" aria-label="Inspect ' + escapeHtml(item.title || "gallery image") + '"'}>
+        <div class="gallery-card-inner">
+          <div class="gallery-card-media">
+            <img width="1100" height="733" decoding="async" src="${resolvePath(item.src)}" alt="${isClone ? "" : escapeHtml(item.title || "")}" loading="eager">
+          </div>
+          ${item.tag ? `<span class="gallery-card-tag">${escapeHtml(item.tag)}</span>` : ""}
+          <span class="gallery-card-zoom" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </span>
+          <div class="gallery-card-overlay">
+            <h3>${escapeHtml(item.title || "")}</h3>
+            ${item.caption ? `<p>${escapeHtml(item.caption)}</p>` : ""}
+          </div>
+        </div>
+      </article>
+    `;
+
+    const measureTrack = () => {
+      viewportWidth = viewport.clientWidth || window.innerWidth || 1200;
+      const sample = track.querySelector(".gallery-card");
+      if (!sample) return;
+      const trackStyle = window.getComputedStyle(track);
+      cardGap = parseFloat(trackStyle.columnGap || trackStyle.gap || "24") || 24;
+      cardWidth = sample.getBoundingClientRect().width || 360;
+      cardStride = cardWidth + cardGap;
+
+      const basePeriod = activeItems.length * cardStride;
+      const minPeriod = viewportWidth + cardStride * 2;
+      const neededCopies = Math.max(1, Math.ceil(minPeriod / Math.max(1, basePeriod)));
+      const currentCopies = Number(track.dataset.copies || "1");
+      if (neededCopies !== currentCopies) {
+        rebuildDom(neededCopies);
+        return;
+      }
+      periodWidth = neededCopies * basePeriod;
+      offset = ((offset % periodWidth) + periodWidth) % periodWidth;
+      applyFrame(false);
+    };
+
+    const rebuildDom = (forcedCopies = 0) => {
+      viewportWidth = viewport.clientWidth || window.innerWidth || 1200;
+      const approxW = viewportWidth < 768 ? 290 : Math.min(450, Math.max(275, viewportWidth * 0.34));
+      const approxGap = viewportWidth < 768 ? 16 : 24;
+      const baseStride = approxW + approxGap;
+      const copies =
+        forcedCopies || Math.max(1, Math.ceil((viewportWidth + baseStride * 2) / Math.max(1, activeItems.length * baseStride)));
+      track.dataset.copies = String(copies);
+
+      const periodItems = [];
+      for (let c = 0; c < copies; c++) {
+        for (let i = 0; i < activeItems.length; i++) {
+          periodItems.push({ item: activeItems[i], origIdx: i, isClone: c > 0 });
+        }
+      }
+
+      const fullHtml = [
+        ...periodItems.map((entry) => buildCardHtml(entry.item, entry.origIdx, entry.isClone)),
+        ...periodItems.map((entry) => buildCardHtml(entry.item, entry.origIdx, true))
+      ].join("");
+
+      track.innerHTML = fullHtml;
+      cardEls = Array.from(track.children);
+      lastFocusedCard = null;
+      lastFocusedKey = "";
+
+      const sample = cardEls[0];
+      if (sample) {
+        const trackStyle = window.getComputedStyle(track);
+        cardGap = parseFloat(trackStyle.columnGap || trackStyle.gap || "24") || 24;
+        cardWidth = sample.getBoundingClientRect().width || approxW;
+        cardStride = cardWidth + cardGap;
+      }
+      periodWidth = copies * activeItems.length * cardStride;
+      const centerShift = viewportWidth * 0.5 - cardWidth * 0.5;
+      offset = ((periodWidth - centerShift) % periodWidth + periodWidth) % periodWidth;
+      totalEl.textContent = String(activeItems.length).padStart(2, "0");
+    };
+
+    const applyFrame = (with3d = !prefersReduced) => {
+      if (!cardEls.length || !periodWidth) return;
+      offset = ((offset % periodWidth) + periodWidth) % periodWidth;
+      track.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
+
+      const vpCenter = offset + viewportWidth * 0.5;
+      const normRange = Math.max(280, viewportWidth * 0.52);
+      const visMargin = viewportWidth * 0.85;
+      let bestDist = Infinity;
+      let bestCard = null;
+
+      for (let i = 0; i < cardEls.length; i++) {
+        const card = cardEls[i];
+        const center = i * cardStride + cardWidth * 0.5;
+        const dx = center - vpCenter;
+        const absDx = Math.abs(dx);
+
+        if (absDx < bestDist) {
+          bestDist = absDx;
+          bestCard = card;
+        }
+
+        const inner = card.firstElementChild;
+        if (!inner) continue;
+
+        if (!with3d) {
+          inner.style.transform = "";
+          inner.style.opacity = "";
+          continue;
+        }
+
+        if (absDx > visMargin) {
+          continue;
+        }
+
+        const norm = Math.max(-1.6, Math.min(1.6, dx / normRange));
+        const absNorm = Math.abs(norm);
+        const focus = Math.exp(-absNorm * absNorm * 2.5);
+        const scale = 0.74 + 0.41 * focus;
+        const rotY = -norm * 18;
+        const liftY = (1 - focus) * 26;
+        const alpha = 0.44 + 0.56 * focus;
+
+        card.style.zIndex = String(1 + Math.round(focus * 30));
+        inner.style.transform = `perspective(1150px) rotateY(${rotY.toFixed(2)}deg) translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        inner.style.opacity = alpha.toFixed(2);
+      }
+
+      if (bestCard && bestCard !== lastFocusedCard) {
+        if (lastFocusedCard) lastFocusedCard.classList.remove("is-center-focus");
+        bestCard.classList.add("is-center-focus");
+        lastFocusedCard = bestCard;
+        const origIdx = Number(bestCard.dataset.origIdx) || 0;
+        const key = `${activeItems.length}:${origIdx}`;
+        if (key !== lastFocusedKey) {
+          lastFocusedKey = key;
+          idxEl.textContent = String(origIdx + 1).padStart(2, "0");
+          const meta = activeItems[origIdx];
+          if (meta && activeTitleEl) activeTitleEl.textContent = meta.title || "";
+        }
+      }
+    };
+
+    const tick = (ts) => {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const wantAuto = isAutoPlay && !isHovered && !isDragging && isInView && !document.hidden;
+      speedBlend += ((wantAuto ? 1 : 0) - speedBlend) * Math.min(1, dt * 6.5);
+
+      const baseSpeed = 48 * speedBlend;
+      let moveDelta = baseSpeed * dt;
+
+      if (!isDragging && Math.abs(velocity) > 0.25) {
+        moveDelta += velocity * dt;
+        velocity *= Math.pow(0.06, dt);
+      } else if (!isDragging) {
+        velocity = 0;
+      }
+
+      if (Math.abs(moveDelta) > 0.001) {
+        offset += moveDelta;
+        applyFrame();
+      }
+
+      if (isInView && !document.hidden) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+        lastTs = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId && isInView && !document.hidden) {
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onPointerDown = (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragLastX = e.clientX;
+      dragMoved = 0;
+      velocity = 0;
+      pressedCard = e.target instanceof Element ? e.target.closest(".gallery-card") : null;
+      capturedPointerId = null;
+      viewport.classList.add("is-dragging");
+    };
+
+    const onPointerMove = (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragLastX;
+      dragLastX = e.clientX;
+      dragMoved = Math.max(dragMoved, Math.abs(e.clientX - dragStartX));
+      if (dragMoved >= 6 && capturedPointerId === null) {
+        try {
+          viewport.setPointerCapture(e.pointerId);
+          capturedPointerId = e.pointerId;
+        } catch (_) {}
+      }
+      offset -= dx;
+      velocity = -dx * 16;
+      applyFrame();
+    };
+
+    const onPointerUp = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      viewport.classList.remove("is-dragging");
+      if (capturedPointerId !== null) {
+        try {
+          viewport.releasePointerCapture(capturedPointerId);
+        } catch (_) {}
+        capturedPointerId = null;
+      }
+
+      if (dragMoved < 7) {
+        const card = (e.target instanceof Element ? e.target.closest(".gallery-card") : null) || pressedCard;
+        if (card) {
+          const origIdx = Number(card.dataset.origIdx) || 0;
+          ensureGalleryLightbox().open(activeItems, origIdx);
+        }
+      }
+      pressedCard = null;
+      ensureLoop();
+    };
+
+    const onCardKeyDown = (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const card = e.target instanceof Element ? e.target.closest(".gallery-card") : null;
+      if (!card) return;
+      e.preventDefault();
+      const origIdx = Number(card.dataset.origIdx) || 0;
+      ensureGalleryLightbox().open(activeItems, origIdx);
+    };
+
+    const onWheel = (e) => {
+      const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!horiz) return;
+      e.preventDefault();
+      offset += horiz;
+      applyFrame();
+    };
+
+    const onMouseEnter = () => {
+      isHovered = true;
+    };
+    const onMouseLeave = () => {
+      isHovered = false;
+    };
+    const onResize = () => {
+      measureTrack();
+    };
+    const onVisChange = () => {
+      if (document.hidden && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        lastTs = 0;
+      } else {
+        ensureLoop();
+      }
+    };
+
+    let io = null;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(
+        (entries) => {
+          isInView = entries.some((entry) => entry.isIntersecting);
+          if (isInView) ensureLoop();
+          else if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+            lastTs = 0;
+          }
+        },
+        { rootMargin: "160px 0px" }
+      );
+      io.observe(galleryEl);
+    }
+
+    viewport.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointermove", onPointerMove);
+    viewport.addEventListener("pointerup", onPointerUp);
+    viewport.addEventListener("pointercancel", onPointerUp);
+    viewport.addEventListener("keydown", onCardKeyDown);
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    viewport.addEventListener("mouseenter", onMouseEnter);
+    viewport.addEventListener("mouseleave", onMouseLeave);
+    window.addEventListener("resize", onResize, { passive: true });
+    document.addEventListener("visibilitychange", onVisChange);
+
+    rebuildDom();
+    applyFrame();
+    ensureLoop();
+
+    window.__jimCleanupGallery = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (io) io.disconnect();
+      viewport.removeEventListener("pointerdown", onPointerDown);
+      viewport.removeEventListener("pointermove", onPointerMove);
+      viewport.removeEventListener("pointerup", onPointerUp);
+      viewport.removeEventListener("pointercancel", onPointerUp);
+      viewport.removeEventListener("keydown", onCardKeyDown);
+      viewport.removeEventListener("wheel", onWheel);
+      viewport.removeEventListener("mouseenter", onMouseEnter);
+      viewport.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisChange);
+    };
+  }
+
   function renderCategoryPage(categoryKey) {
     const all = window.CATEGORIES_CONTENT;
     if (!all || !all[categoryKey]) return;
     const data = all[categoryKey];
 
     renderInnerHero("pageHero", data.hero);
-
-    const overviewEl = document.getElementById("categoryOverview");
-    if (overviewEl && data.overview) {
-      const o = data.overview;
-      overviewEl.innerHTML = `
-        <div class="container">
-          <div class="split-grid">
-            <div>
-              <img class="wide-image" width="1100" height="733" decoding="async" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
-            </div>
-            <div>
-              <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
-              <h2 class="display-heading">${escapeHtml(o.title)}</h2>
-              <p>${escapeHtml(o.description)}</p>
-              <a class="btn btn-darkgreen mt-3" href="${resolvePath(o.buttonUrl)}">${escapeHtml(o.buttonText)}</a>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+    renderCategoryOverview(document.getElementById("categoryOverview"), data.overview);
+    renderSpaceGallery(document.getElementById("categoryGallery"), data.gallery);
 
     const focusEl = document.getElementById("categoryFocus");
     if (focusEl) {
       if (data.focus) {
         focusEl.classList.remove("d-none");
+        focusEl.classList.add("section-focus-compact");
         const f = data.focus;
         focusEl.innerHTML = `
           <div class="container">
-            <div class="section-heading">
-              <span class="eyebrow">${escapeHtml(f.eyebrow)}</span>
-              <h2>${escapeHtml(f.title)}</h2>
+            <div class="focus-head-row">
+              <div>
+                <span class="eyebrow">${escapeHtml(f.eyebrow)}</span>
+                <h2>${escapeHtml(f.title)}</h2>
+              </div>
+              <span class="focus-count-badge">${String(f.items.length).padStart(2, "0")} FOCUS PILLARS</span>
             </div>
-            <div class="grid-3">
+            <div class="focus-grid">
               ${f.items
                 .map(
-                  (item) => `
-                    <div class="info-panel">
-                      <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
+                  (item, idx) => `
+                    <article class="focus-card">
+                      <div class="focus-card-top">
+                        <span class="focus-card-icon">${getAboutIcon(item.icon || "crest")}</span>
+                        <span class="focus-card-num">${escapeHtml(item.eyebrow || String(idx + 1).padStart(2, "0"))}</span>
+                      </div>
                       <h3>${escapeHtml(item.title)}</h3>
                       <p>${escapeHtml(item.description)}</p>
-                    </div>
+                    </article>
                   `
                 )
                 .join("")}
@@ -2134,39 +2708,60 @@
     if (!data) return;
 
     renderInnerHero("pageHero", data.hero);
-
-    const overviewEl = document.getElementById("projectOverview");
-    if (overviewEl && data.overview) {
-      const o = data.overview;
-      overviewEl.innerHTML = `
-        <div class="container">
-          <div class="split-grid">
-            <div>
-              <img class="wide-image" width="1100" height="733" decoding="async" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
-            </div>
-            <div>
-              <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
-              <h2 class="display-heading">${escapeHtml(o.title)}</h2>
-              <p>${escapeHtml(o.description)}</p>
-              <a class="btn btn-darkgreen mt-4" href="${resolvePath(o.buttonUrl)}">${escapeHtml(o.buttonText)}</a>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+    renderCategoryOverview(document.getElementById("projectOverview"), data.overview);
+    renderSpaceGallery(document.getElementById("projectGallery"), data.gallery);
 
     const highlightsEl = document.getElementById("projectHighlights");
     if (highlightsEl && data.highlights) {
       const h = data.highlights;
+      const chaptersHtml =
+        Array.isArray(h.chapters) && h.chapters.length
+          ? `<div class="sv-chapters-grid">
+              ${h.chapters
+                .map(
+                  (ch) => `
+                    <article class="sv-chapter-card">
+                      <div class="sv-chapter-top">
+                        <span class="sv-chapter-icon">${getAboutIcon(ch.icon || "crest")}</span>
+                        <div class="sv-chapter-meta">
+                          <span class="sv-chapter-step">LEVEL ${escapeHtml(ch.step)}</span>
+                          <span class="sv-chapter-zone">${escapeHtml(ch.zone)}</span>
+                        </div>
+                      </div>
+                      <h3>${escapeHtml(ch.title)}</h3>
+                      <p>${escapeHtml(ch.description)}</p>
+                    </article>
+                  `
+                )
+                .join("")}
+            </div>`
+          : "";
+
+      const amenitiesHtml =
+        Array.isArray(h.items) && h.items.length
+          ? `<div class="sv-amenity-strip" aria-label="Residence specifications">
+              ${h.items
+                .map(
+                  (item) => `
+                    <div class="sv-amenity-pill">
+                      <span class="sv-amenity-dot" aria-hidden="true"></span>
+                      <span>${escapeHtml(item)}</span>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>`
+          : "";
+
       highlightsEl.innerHTML = `
         <div class="container">
           <div class="section-heading">
             <span class="eyebrow">${escapeHtml(h.eyebrow)}</span>
             <h2>${escapeHtml(h.title)}</h2>
+            ${h.subtitle ? `<p class="sv-section-lead">${escapeHtml(h.subtitle)}</p>` : ""}
           </div>
-          <div class="values-grid light-values">
-            ${h.items.map((item) => `<div class="value-item"><span>✦</span><h3>${escapeHtml(item)}</h3></div>`).join("")}
-          </div>
+          ${chaptersHtml}
+          ${amenitiesHtml}
         </div>
       `;
     }
@@ -2174,40 +2769,119 @@
     const plansEl = document.getElementById("projectPlans");
     if (plansEl && data.plans) {
       const p = data.plans;
+      const orientations = Array.isArray(p.orientations) ? p.orientations : [];
+      const firstOri = orientations[0];
+      const orientHtml = firstOri
+        ? `<div class="sv-orient-panel">
+            <div class="sv-orient-tabs" role="tablist" aria-label="Villa Vastu orientation">
+              ${orientations
+                .map(
+                  (ori, idx) => `
+                    <button type="button" class="sv-orient-btn${idx === 0 ? " is-active" : ""}" role="tab" aria-selected="${idx === 0 ? "true" : "false"}" data-sv-orient="${escapeHtml(ori.id)}">${escapeHtml(ori.label)}</button>
+                  `
+                )
+                .join("")}
+            </div>
+            <div class="sv-orient-body" data-sv-orient-body>
+              <span class="sv-orient-tag">${escapeHtml(firstOri.tag)}</span>
+              <h3>${escapeHtml(firstOri.headline)}</h3>
+              <p>${escapeHtml(firstOri.summary)}</p>
+              <ul class="sv-orient-list">
+                ${firstOri.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+              </ul>
+              <a class="btn btn-darkgreen mt-3" href="${resolvePath(firstOri.ctaUrl)}">${escapeHtml(firstOri.ctaText)}</a>
+            </div>
+          </div>`
+        : "";
+
       plansEl.innerHTML = `
         <div class="container">
           <div class="section-heading">
             <span class="eyebrow">${escapeHtml(p.eyebrow)}</span>
             <h2>${escapeHtml(p.title)}</h2>
           </div>
-          <div class="grid-2">
-            ${p.items
-              .map(
-                (item) => `
-                  <div class="info-panel">
-                    <h3>${escapeHtml(item.title)}</h3>
-                    <p>${escapeHtml(item.description)}</p>
-                    ${item.linkText ? `<a href="${resolvePath(item.linkUrl)}" class="text-link">${escapeHtml(item.linkText)}</a>` : ""}
-                  </div>
-                `
-              )
-              .join("")}
+          <div class="sv-dossier-grid">
+            ${orientHtml}
+            <div class="sv-dossier-side">
+              ${p.items
+                .map(
+                  (item) => `
+                    <article class="sv-dossier-card">
+                      ${item.icon ? `<span class="sv-dossier-icon">${getAboutIcon(item.icon)}</span>` : ""}
+                      <div>
+                        <h3>${escapeHtml(item.title)}</h3>
+                        <p>${escapeHtml(item.description)}</p>
+                        ${item.linkText ? `<a href="${resolvePath(item.linkUrl)}" class="text-link">${escapeHtml(item.linkText)}</a>` : ""}
+                      </div>
+                    </article>
+                  `
+                )
+                .join("")}
+            </div>
           </div>
         </div>
       `;
+
+      if (orientations.length > 1) {
+        const oriBody = plansEl.querySelector("[data-sv-orient-body]");
+        plansEl.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-sv-orient]");
+          if (!btn || !oriBody) return;
+          const match = orientations.find((o) => o.id === btn.dataset.svOrient);
+          if (!match) return;
+          plansEl.querySelectorAll("[data-sv-orient]").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          oriBody.innerHTML = `
+            <span class="sv-orient-tag">${escapeHtml(match.tag)}</span>
+            <h3>${escapeHtml(match.headline)}</h3>
+            <p>${escapeHtml(match.summary)}</p>
+            <ul class="sv-orient-list">
+              ${match.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+            </ul>
+            <a class="btn btn-darkgreen mt-3" href="${resolvePath(match.ctaUrl)}">${escapeHtml(match.ctaText)}</a>
+          `;
+        });
+      }
     }
 
     const locationEl = document.getElementById("projectLocation");
     if (locationEl && data.location) {
       const loc = data.location;
+      const locPointsHtml =
+        Array.isArray(loc.points) && loc.points.length
+          ? `<div class="sv-location-points">
+              ${loc.points
+                .map(
+                  (pt) => `
+                    <div class="sv-location-point">
+                      <span class="cat-spec-icon">${getAboutIcon(pt.icon || "location")}</span>
+                      <div>
+                        <span class="cat-spec-label">${escapeHtml(pt.label)}</span>
+                        <span class="cat-spec-value">${escapeHtml(pt.value)}</span>
+                      </div>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>`
+          : "";
+
       locationEl.innerHTML = `
         <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">${escapeHtml(loc.eyebrow)}</span>
-            <h2>${escapeHtml(loc.title)}</h2>
-          </div>
-          <div class="map-frame">
-            <iframe title="${escapeHtml(loc.mapTitle)}" src="${escapeHtml(loc.mapEmbedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="sv-location-grid">
+            <div class="sv-location-copy">
+              <span class="eyebrow">${escapeHtml(loc.eyebrow)}</span>
+              <h2 class="display-heading">${escapeHtml(loc.title)}</h2>
+              ${loc.description ? `<p>${escapeHtml(loc.description)}</p>` : ""}
+              ${locPointsHtml}
+              ${loc.ctaText ? `<a class="btn btn-darkgreen mt-4" href="${resolvePath(loc.ctaUrl)}">${escapeHtml(loc.ctaText)}</a>` : ""}
+            </div>
+            <div class="map-frame">
+              <iframe title="${escapeHtml(loc.mapTitle)}" src="${escapeHtml(loc.mapEmbedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
           </div>
         </div>
       `;
@@ -2226,23 +2900,60 @@
         <span class="eyebrow">${escapeHtml(data.intro.eyebrow)}</span>
         <h2 class="display-heading">${escapeHtml(data.intro.title)}</h2>
         <p>${escapeHtml(data.intro.subtitle)}</p>
-        ${data.details
-          .map(
-            (d) => `
-              <div class="contact-detail">
-                <strong>${escapeHtml(d.label)}</strong>
-                <span>${escapeHtml(d.value)}</span>
-              </div>
-            `
-          )
-          .join("")}
+        <div class="contact-concierge-list">
+          ${data.details
+            .map((d) => {
+              const waBtn = d.whatsappNumber
+                ? `<a class="contact-mini-btn contact-mini-btn--wa" href="https://wa.me/${escapeHtml(d.whatsappNumber)}?text=${encodeURIComponent("Hello JIM Developers, I would like to discuss a property enquiry.")}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>`
+                : "";
+              const primaryBtn = d.href
+                ? `<a class="contact-mini-btn" href="${escapeHtml(d.href)}">${escapeHtml(d.actionLabel || "Open")}</a>`
+                : "";
+              const copyBtn = d.copyText
+                ? `<button type="button" class="contact-mini-btn contact-copy-btn" data-copy-text="${escapeHtml(d.copyText)}">Copy</button>`
+                : "";
+              return `
+                <article class="contact-card">
+                  <span class="contact-card-icon">${getAboutIcon(d.icon || "location")}</span>
+                  <div class="contact-card-body">
+                    <strong>${escapeHtml(d.label)}</strong>
+                    <span class="contact-card-val">${escapeHtml(d.value)}</span>
+                    <div class="contact-card-actions">
+                      ${primaryBtn}${waBtn}${copyBtn}
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
       `;
+
+      detailsEl.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest(".contact-copy-btn");
+        if (!copyBtn) return;
+        const text = copyBtn.dataset.copyText || "";
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Copied ✓";
+        copyBtn.classList.add("is-copied");
+        setTimeout(() => {
+          copyBtn.textContent = prev || "Copy";
+          copyBtn.classList.remove("is-copied");
+        }, 1600);
+      });
     }
 
     if (data.form) {
       const formEyebrow = document.getElementById("contactFormEyebrow");
       const formTitle = document.getElementById("contactFormTitle");
       const propertySelect = document.getElementById("property");
+      const visitSelect = document.getElementById("visitSlot");
+      const pillsBox = document.getElementById("contactInterestPills");
+      const promptsBox = document.getElementById("contactPromptChips");
       const submitBtn = document.getElementById("contactSubmitBtn");
 
       if (formEyebrow) formEyebrow.textContent = data.form.eyebrow;
@@ -2254,6 +2965,31 @@
           .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
           .join("");
         propertySelect.innerHTML = `<option value="">Choose a category</option>${optionsHtml}`;
+
+        if (pillsBox) {
+          pillsBox.innerHTML = data.form.propertyOptions
+            .map(
+              (opt) =>
+                `<button type="button" class="contact-pill-btn" data-interest-pill="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`
+            )
+            .join("");
+        }
+      }
+
+      if (visitSelect && Array.isArray(data.form.visitSlots)) {
+        visitSelect.innerHTML = data.form.visitSlots
+          .map((slot) => `<option value="${escapeHtml(slot)}">${escapeHtml(slot)}</option>`)
+          .join("");
+      }
+
+      if (promptsBox && Array.isArray(data.form.quickPrompts)) {
+        const shortLabels = ["+ Floor Plans", "+ Schedule Visit", "+ Pricing & Sizes", "+ Custom Build"];
+        promptsBox.innerHTML = data.form.quickPrompts
+          .map(
+            (prompt, idx) =>
+              `<button type="button" class="contact-chip-btn" data-prompt-text="${escapeHtml(prompt)}">${escapeHtml(shortLabels[idx] || "+ Add Note")}</button>`
+          )
+          .join("");
       }
     }
 
@@ -2379,6 +3115,13 @@
         if (typeof window.__jimCleanupAboutPillars === "function") {
           window.__jimCleanupAboutPillars();
           window.__jimCleanupAboutPillars = null;
+        }
+        if (typeof window.__jimCleanupGallery === "function") {
+          window.__jimCleanupGallery();
+          window.__jimCleanupGallery = null;
+        }
+        if (lightboxState && lightboxState.modal.classList.contains("is-open")) {
+          lightboxState.close();
         }
         if (typeof window.__jimCleanupCta === "function") {
           window.__jimCleanupCta();
@@ -2590,7 +3333,7 @@
       "pointermove",
       (e) => {
         if (!(e.target instanceof Element)) return;
-        const card = e.target.closest(".project-card");
+        const card = e.target.closest(".project-card, .cat-overview-frame");
         if (!card || card.hidden) {
           if (activeCard) {
             resetCard(activeCard);
@@ -2626,9 +3369,9 @@
       "pointerout",
       (e) => {
         if (!(e.target instanceof Element)) return;
-        const card = e.target.closest(".project-card");
+        const card = e.target.closest(".project-card, .cat-overview-frame");
         if (!card) return;
-        const related = e.relatedTarget instanceof Element ? e.relatedTarget.closest(".project-card") : null;
+        const related = e.relatedTarget instanceof Element ? e.relatedTarget.closest(".project-card, .cat-overview-frame") : null;
         if (related !== card) {
           resetCard(card);
           if (activeCard === card) {
