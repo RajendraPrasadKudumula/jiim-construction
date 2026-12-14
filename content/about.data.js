@@ -2,47 +2,84 @@
  * ============================================================================
  * JIM DEVELOPERS — ABOUT PAGE CONTENT (EASY TO EDIT)
  * ============================================================================
+ * HOW TO EDIT THIS FILE:
+ * 1. Only change the text or paths inside quotes ("...").
+ * 2. Keep all property names (eyebrow, title, description, icon, etc.) intact.
+ * ============================================================================
  */
 
 window.ABOUT_CONTENT = {
   hero: {
-    eyebrow: "OUR STORY",
-    title: "Spaces with purpose.",
-    description: "A vision-led approach to building and development."
+    eyebrow: "OUR STORY · TIRUPATI",
+    title: "Spaces with purpose. Built for lasting value.",
+    description: "Architectural discipline, calm proportion and honest execution across every square foot.",
+    primaryActionText: "Read Our Story",
+    primaryActionUrl: "#aboutStory",
+    secondaryActionText: "View Portfolio ↗",
+    secondaryActionUrl: "pages/projects.html",
+    highlights: [
+      { icon: "location", value: "Tirupati", label: "Rooted Region" },
+      { icon: "grid", value: "4 Verticals", label: "Hotels · Villas · Plots · Homes" },
+      { icon: "crest", value: "Signature Wing", label: "Proportion & Craft" }
+    ]
   },
 
   story: {
     image: "assets/images/pages/about-architecture.jpg",
-    imageAlt: "Modern residential architecture",
-    eyebrow: "ABOUT JIM DEVELOPERS",
-    title: "Inspired by possibility. Grounded in purpose.",
+    imageAlt: "JIM Developers contemporary stone pavilion and water courtyard",
+    detailImage: "assets/images/projects/sindu-villas.jpg",
+    detailImageAlt: "Contemporary sunlit villa living space",
+    detailBadge: "ARCHITECTURAL CRAFT",
+    eyebrow: "WHO WE ARE",
+    title: "Inspired by calm. Engineered for generations.",
     paragraphs: [
-      "Based in Tirupati, JIM DEVELOPERS approaches real estate and construction with a focus on considered design, practical planning and meaningful places.",
-      "Our development interests span hospitality, luxury villas, residential plots and independent houses."
+      "Based in Tirupati, JIM Developers shapes residential and hospitality landmarks around natural light, structural clarity and everyday ease.",
+      "Every site is planned from orientation to finish—balancing serene living with enduring real-estate integrity."
+    ],
+    traits: [
+      { icon: "sun", label: "Natural Daylight" },
+      { icon: "compass", label: "Vastu & Flow" },
+      { icon: "ruler", label: "Exact Proportion" },
+      { icon: "shield", label: "Enduring Materials" }
     ]
   },
 
   pillars: [
     {
+      icon: "vision",
       eyebrow: "01 / VISION",
       title: "Spaces that inspire",
-      description: "To shape environments that feel purposeful, contemporary and enduring."
+      description: "Environments with quiet presence, contemporary grace and lasting civic value.",
+      anchor: "Horizon Architecture"
     },
     {
+      icon: "compass",
       eyebrow: "02 / MISSION",
       title: "Develop with intention",
-      description: "To combine thoughtful planning with a quality-focused construction approach."
+      description: "Thoughtful masterplanning backed by disciplined, transparent construction.",
+      anchor: "Masterplanned Precision"
     },
     {
+      icon: "pillar",
       eyebrow: "03 / VALUES",
       title: "People before plans",
-      description: "To prioritize clarity, functionality and customer needs in development decisions."
+      description: "Honest communication, human-scale comfort and buyer trust at every milestone.",
+      anchor: "Enduring Human Trust"
     }
   ],
 
   philosophy: {
-    eyebrow: "OUR PHILOSOPHY",
-    title: "Design that makes sense.",
-    description: "We value proportion, natural light, functional layouts, architectural clarity and a considered experience from first enquiry to project understanding. Leadership profiles and verified milestones will be added when approved."
+    eyebrow: "DESIGN PHILOSOPHY",
+    title: "Clarity in every line.",
+    description: "Every project begins with site orientation, cross-ventilation and timeless materiality.",
+    image: "assets/images/pages/about-philosophy.jpg",
+    imageAlt: "Sunlit travertine staircase and timber architectural atrium",
+    imageCaption: "Proportion · Daylight · Material Honesty",
+    principles: [
+      { icon: "ruler", title: "Proportion & Flow", caption: "Rooms sized for real movement and calm sightlines." },
+      { icon: "sun", title: "Daylight & Breeze", caption: "Deep openings and green buffers that temper heat naturally." },
+      { icon: "layers", title: "Structural Clarity", caption: "Clean spans, durable stone and low-maintenance detailing." },
+      { icon: "crest", title: "Built Heritage", caption: "Neighborhoods crafted to age with dignity over decades." }
+    ]
   }
 };

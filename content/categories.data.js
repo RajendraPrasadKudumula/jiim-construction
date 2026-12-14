@@ -21,27 +21,6 @@ window.CATEGORIES_CONTENT = {
       description: "From hotel architecture to functional guest experiences, discover our approach to hospitality development.",
       buttonText: "Discuss Your Requirements ↗",
       buttonUrl: "pages/contact.html#enquiry"
-    },
-    focus: {
-      eyebrow: "OUR FOCUS",
-      title: "Explore the possibilities.",
-      items: [
-        {
-          eyebrow: "01",
-          title: "Hotel Development",
-          description: "Hospitality-oriented building concepts and planning."
-        },
-        {
-          eyebrow: "02",
-          title: "Commercial Architecture",
-          description: "Thoughtful layouts for guest-facing and operational spaces."
-        },
-        {
-          eyebrow: "03",
-          title: "Built for Experience",
-          description: "Design priorities that balance appearance and practical use."
-        }
-      ]
     }
   },
 

@@ -47,6 +47,24 @@
     whatsapp: '<svg class="nav-icon nav-icon--wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1.2-.8 1.8.8v1.4a1.5 1.5 0 0 1-1.6 1.5c-4-.3-7.3-3.6-7.6-7.6a1.5 1.5 0 0 1 1.5-1.6H10l.7 1.7-1.2.6Z"/></svg>'
   };
 
+  /* Handcrafted geometric 1.5px architectural vector icons (zero bitmap/AI clipart) */
+  const ABOUT_ICONS = {
+    location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.3 6-10.5A6 6 0 1 0 6 10.5C6 15.7 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>',
+    crest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 8v8l-7 5-7-5V8l7-5Z"/><path d="M12 8v8M8.5 11.5 12 8l3.5 3.5"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4 15.6 8.4"/><circle cx="12" cy="12" r="1"/></svg>',
+    ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5a1 1 0 0 1 1-1h3v13h11v3a1 1 0 0 1-1 1H4Z"/><path d="M8 8h2M8 12h2M12 17v2M16 17v2"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6.2V12c0 4.6 3.2 8.2 7.5 9.3 4.3-1.1 7.5-4.7 7.5-9.3V6.2L12 3Z"/><path d="m9.2 12.2 2 2 3.8-4"/></svg>',
+    vision: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6.2 6 12 6s9.5 6 9.5 6-3.7 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+    pillar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M6.5 7.5h11M7.5 7.5v10M12 7.5v10M16.5 7.5v10M5 20.5h14M6 17.5h12"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></svg>'
+  };
+
+  function getAboutIcon(key) {
+    return ABOUT_ICONS[key] || ABOUT_ICONS.crest;
+  }
+
   const PORTFOLIO_SUB_IDS = new Set(["projects", "hotels", "villas", "plots", "houses", "sindu-villas"]);
   const PORTFOLIO_CARDS = {
     hotels: {
@@ -193,6 +211,7 @@
             <div class="nav-drawer-meta" aria-hidden="true">Tirupati, Andhra Pradesh · Designing Dreams &amp; Building Legacies</div>
           </div>
         </div>
+        <span class="nav-scroll-progress" id="navScrollProgress" aria-hidden="true"></span>
       </nav>
     `;
 
@@ -309,12 +328,30 @@
       applyScrolledState(false);
     };
 
+    const syncScrollProgress = () => {
+      const progressBar = document.getElementById("navScrollProgress");
+      if (!progressBar) return;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      progressBar.style.setProperty("--scroll-p", ratio.toFixed(4));
+    };
+
+    let progressRaf = 0;
     const onScroll = () => {
       const y = window.scrollY;
       const nextScrolled = isScrolled ? y > 8 : y > 26;
       applyScrolledState(nextScrolled);
+      if (!progressRaf) {
+        progressRaf = window.requestAnimationFrame(() => {
+          progressRaf = 0;
+          syncScrollProgress();
+        });
+      }
     };
+    syncScrollProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", syncScrollProgress, { passive: true });
   }
 
   function initNavIndicator() {
@@ -844,7 +881,15 @@
         <div class="container footer-inner">
           <div class="footer-grid">
             <div class="footer-col footer-col--brand">
-              <div class="footer-brand" aria-label="${escapeHtml(f.brandName)}">${buildSplitCharsHtml(f.brandName)}</div>
+              <a class="footer-brand-lockup" href="${resolvePath(settings.brand.homeUrl)}" aria-label="${escapeHtml(f.brandName)} — Home">
+                <span class="footer-brand-mark">
+                  <img src="${resolvePath(settings.brand.logo)}" alt="${escapeHtml(settings.brand.logoAlt)}" width="84" height="66" loading="lazy" decoding="async">
+                </span>
+                <span class="footer-brand-copy">
+                  <span class="footer-brand">${buildSplitCharsHtml(f.brandName)}</span>
+                  <span class="footer-brand-sub">${escapeHtml(settings.brand.tagline)}</span>
+                </span>
+              </a>
               <p class="footer-tagline" aria-label="${escapeHtml(f.tagline)}">${buildSplitWordsHtml(f.tagline, 0, "split-word--gold")}</p>
               <p class="footer-desc">${escapeHtml(f.description)}</p>
             </div>
@@ -914,18 +959,27 @@
     }
   }
 
-  function renderProjectCard(item, includeCategory) {
+  function renderProjectCard(item, includeCategory, index = 0) {
     const categoryAttr = includeCategory ? ` data-category="${escapeHtml(item.category || "")}"` : "";
+    const cardNumber = String((index || 0) + 1).padStart(2, "0");
+    const ctaText = item.linkText || "Explore";
     return `
       <article class="project-card"${categoryAttr}>
-        <a href="${resolvePath(item.url)}" class="card-photo">
-          <img src="${resolvePath(item.image)}" alt="${escapeHtml(item.imageAlt || item.title)}" loading="lazy">
-        </a>
-        <div class="card-content">
-          <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
-          <h3>${escapeHtml(item.title)}</h3>
-          <p>${escapeHtml(item.description)}</p>
-          <a class="text-link" href="${resolvePath(item.url)}">${escapeHtml(item.linkText || "Explore")} <span aria-hidden="true">↗</span></a>
+        <div class="card-3d-shell">
+          <div class="card-glint" aria-hidden="true"></div>
+          <a href="${resolvePath(item.url)}" class="card-photo" aria-label="${escapeHtml(item.title)} — ${escapeHtml(ctaText)}">
+            <img src="${resolvePath(item.image)}" width="1100" height="733" alt="${escapeHtml(item.imageAlt || item.title)}" loading="lazy" decoding="async">
+            <span class="card-photo-scrim" aria-hidden="true"></span>
+            <span class="card-corner card-corner--tr" aria-hidden="true"></span>
+            <span class="card-corner card-corner--bl" aria-hidden="true"></span>
+            <span class="card-index-pill" aria-hidden="true">${cardNumber}</span>
+          </a>
+          <div class="card-content">
+            <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.description)}</p>
+            <a class="text-link" href="${resolvePath(item.url)}">${escapeHtml(ctaText)} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </article>
     `;
@@ -1162,7 +1216,7 @@
             <p>${escapeHtml(cs.description)}</p>
           </div>
           <div class="cards-grid">
-            ${cs.items.map((item) => renderProjectCard(item, false)).join("")}
+            ${cs.items.map((item, idx) => renderProjectCard(item, false, idx)).join("")}
           </div>
         </div>
       `;
@@ -1171,48 +1225,84 @@
 
   const INNER_HERO_META = {
     about: {
+      fx: "tide",
       bg: "assets/images/pages/about-architecture.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "About Us" }],
       pills: ["Tirupati, Andhra Pradesh", "The Signature Wing"]
     },
     projects: {
+      fx: "blueprint",
       bg: "assets/images/projects/sindu-villas.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects" }],
-      pills: ["Hospitality · Villas · Plots · Homes", "Featured: Sindu Villas"]
+      stats: [
+        { icon: "grid", value: "4 Asset Verticals", label: "Hotels · Villas · Plots · Homes" },
+        { icon: "crest", value: "Sindu Villas", label: "Featured 4BHK Podium Landmark" },
+        { icon: "location", value: "Tirupati Region", label: "Masterplanned Growth Corridors" }
+      ]
     },
     hotels: {
+      fx: "blueprint",
       bg: "assets/images/projects/hospitality.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Hotels" }],
-      pills: ["JIM Hotels", "Commercial & Hospitality Architecture"]
+      stats: [
+        { icon: "pillar", value: "JIM Hotels", label: "Boutique & Business Hospitality" },
+        { icon: "compass", value: "Guest Flow", label: "Arrival Courtyards & Dining" },
+        { icon: "layers", value: "Enduring Stone", label: "Hospitality-Grade Materials" }
+      ]
     },
     villas: {
+      fx: "blueprint",
       bg: "assets/images/projects/luxury-villas.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Luxury Villas" }],
-      pills: ["Podium & Independent Villas", "Featured: Sindu Villas"]
+      stats: [
+        { icon: "crest", value: "Podium Villas", label: "Elevated Private Courtyards" },
+        { icon: "sun", value: "Daylight & Air", label: "Double-Height Living Spans" },
+        { icon: "location", value: "Sindu Villas", label: "Signature Villa Showcase" }
+      ]
     },
     plots: {
+      fx: "blueprint",
       bg: "assets/images/projects/residential-plots.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Residential Plots" }],
-      pills: ["Plotted Developments", "Tirupati Region"]
+      stats: [
+        { icon: "grid", value: "Clean Layouts", label: "Wide Boulevards & Drainage" },
+        { icon: "compass", value: "Clear Bounds", label: "East & West Facing Parcels" },
+        { icon: "shield", value: "Long-Term Value", label: "Future-Ready Residential Land" }
+      ]
     },
     houses: {
+      fx: "blueprint",
       bg: "assets/images/projects/residential-houses.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Projects", url: "pages/projects.html" }, { label: "Residential Houses" }],
-      pills: ["Independent & Duplex Homes", "Custom Construction"]
+      stats: [
+        { icon: "ruler", value: "Custom Build", label: "Independent & Duplex Homes" },
+        { icon: "sun", value: "Vastu Clarity", label: "Balanced Rooms & Courtyards" },
+        { icon: "shield", value: "Turnkey Care", label: "Structural Discipline Start to Finish" }
+      ]
     },
     "sindu-villas": {
+      fx: "blueprint",
       bg: "assets/images/projects/sindu-villas.jpg",
       crumbs: [
         { label: "Home", url: "index.html" },
         { label: "Luxury Villas", url: "pages/villas.html" },
         { label: "Sindu Villas" }
       ],
-      pills: ["4BHK With Penthouse Podium Villas", "East & West Facing"]
+      stats: [
+        { icon: "crest", value: "4BHK + Penthouse", label: "Signature Podium Concept" },
+        { icon: "compass", value: "East & West", label: "Vastu-Oriented Residences" },
+        { icon: "location", value: "Tirupati", label: "Featured Address Enquiry" }
+      ]
     },
     contact: {
+      fx: "tide",
       bg: "assets/images/pages/cta-background.jpg",
       crumbs: [{ label: "Home", url: "index.html" }, { label: "Contact" }],
-      pills: ["Tirupati Office", "Direct Enquiries & Site Visits"]
+      stats: [
+        { icon: "location", value: "Tirupati Office", label: "Andhra Pradesh Development Hub" },
+        { icon: "compass", value: "Site Visits", label: "Guided On-Site Walkthroughs" },
+        { icon: "shield", value: "Direct Desk", label: "WhatsApp & Enquiry Response" }
+      ]
     }
   };
 
@@ -1227,6 +1317,9 @@
       el.style.setProperty("--inner-hero-bg", `url("${resolvedBg}")`);
     }
 
+    const fxMode = (meta && meta.fx) || "blueprint";
+    el.classList.add("inner-hero--fx", `inner-hero--${fxMode}`);
+
     const breadcrumbHtml =
       meta && meta.crumbs
         ? `<nav class="hero-breadcrumb" aria-label="Breadcrumb">${meta.crumbs
@@ -1240,43 +1333,614 @@
             .join("")}</nav>`
         : "";
 
+    const statsHtml =
+      meta && meta.stats && meta.stats.length
+        ? `<div class="about-hero-rail" aria-label="Page highlights">${meta.stats
+            .map(
+              (item) => `
+                <div class="about-hero-stat">
+                  <span class="about-stat-icon">${getAboutIcon(item.icon)}</span>
+                  <div class="about-stat-copy">
+                    <strong>${escapeHtml(item.value)}</strong>
+                    <span>${escapeHtml(item.label)}</span>
+                  </div>
+                </div>
+              `
+            )
+            .join("")}</div>`
+        : "";
+
     const pillsHtml =
-      meta && meta.pills && meta.pills.length
+      !statsHtml && meta && meta.pills && meta.pills.length
         ? `<div class="inner-hero-meta">${meta.pills
             .map((pill) => `<span class="inner-hero-pill">${escapeHtml(pill)}</span>`)
             .join("")}</div>`
         : "";
 
-    el.innerHTML = `
-      <div class="container">
-        ${breadcrumbHtml}
-        <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
-        <h1>${escapeHtml(hero.title)}</h1>
-        <p>${escapeHtml(hero.description)}</p>
-        ${pillsHtml}
-      </div>
-    `;
+    if (statsHtml) {
+      el.innerHTML = `
+        <canvas class="about-tide-canvas" id="innerHeroCanvas" aria-hidden="true"></canvas>
+        <div class="container about-hero-grid">
+          <div class="about-hero-main">
+            ${breadcrumbHtml}
+            <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
+            <h1>${escapeHtml(hero.title)}</h1>
+            <p>${escapeHtml(hero.description)}</p>
+          </div>
+          ${statsHtml}
+        </div>
+      `;
+    } else {
+      el.innerHTML = `
+        <canvas class="about-tide-canvas" id="innerHeroCanvas" aria-hidden="true"></canvas>
+        <div class="container">
+          ${breadcrumbHtml}
+          <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
+          <h1>${escapeHtml(hero.title)}</h1>
+          <p>${escapeHtml(hero.description)}</p>
+          ${pillsHtml}
+        </div>
+      `;
+    }
+
+    initInnerHeroCanvas(el, "innerHeroCanvas", fxMode);
+  }
+
+  function initInnerHeroCanvas(heroEl, canvasId, mode) {
+    if (typeof window.__jimCleanupAboutHero === "function") {
+      window.__jimCleanupAboutHero();
+      window.__jimCleanupAboutHero = null;
+    }
+
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !heroEl) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isBlueprint = mode === "blueprint";
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let rafId = 0;
+    let t = 0;
+
+    const pointer = {
+      x: 0.62,
+      y: 0.45,
+      tx: 0.62,
+      ty: 0.45,
+      vx: 0,
+      vy: 0,
+      speed: 0,
+      active: false,
+      lastDistX: 0,
+      lastDistY: 0
+    };
+
+    const ripples = [];
+    const waves = [
+      { yRatio: 0.28, amp: 14, freq: 0.0042, speed: 0.011, alpha: 0.14, color: "22, 72, 54", goldAlpha: 0.14 },
+      { yRatio: 0.44, amp: 18, freq: 0.0054, speed: -0.009, alpha: 0.18, color: "18, 56, 43", goldAlpha: 0.18 },
+      { yRatio: 0.6, amp: 22, freq: 0.0038, speed: 0.014, alpha: 0.22, color: "28, 78, 59", goldAlpha: 0.22 },
+      { yRatio: 0.76, amp: 16, freq: 0.0062, speed: -0.012, alpha: 0.26, color: "13, 42, 32", goldAlpha: 0.25 },
+      { yRatio: 0.89, amp: 12, freq: 0.0074, speed: 0.016, alpha: 0.32, color: "9, 28, 22", goldAlpha: 0.2 }
+    ];
+
+    const resize = () => {
+      const rect = heroEl.getBoundingClientRect();
+      w = Math.max(300, Math.round(rect.width));
+      h = Math.max(240, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (prefersReduced) drawFrame();
+    };
+
+    const spawnRipple = (px, py, strength) => {
+      ripples.push({
+        x: px,
+        y: py,
+        r: isBlueprint ? 6 : 10,
+        maxR: Math.min(200, Math.max(115, strength * 8 + 115)),
+        alpha: isBlueprint ? Math.min(0.48, 0.28 + strength * 0.012) : Math.min(0.42, 0.22 + strength * 0.012)
+      });
+      if (ripples.length > 14) ripples.shift();
+    };
+
+    function drawTideFrame(curX, curY) {
+      const glowRadius = Math.max(240, w * 0.32);
+      const glow = ctx.createRadialGradient(curX, curY, 0, curX, curY, glowRadius);
+      glow.addColorStop(0, pointer.active ? "rgba(198, 166, 103, 0.22)" : "rgba(198, 166, 103, 0.11)");
+      glow.addColorStop(0.45, pointer.active ? "rgba(33, 86, 65, 0.22)" : "rgba(24, 62, 48, 0.12)");
+      glow.addColorStop(1, "rgba(10, 29, 23, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      const stepX = w > 720 ? 18 : 14;
+      const pushRadius = Math.max(170, w * 0.22);
+      const wakeStrength = pointer.active ? 26 + Math.min(28, pointer.speed * 1.4) : 10;
+
+      waves.forEach((wave, idx) => {
+        const baseY = h * wave.yRatio;
+        const crestPts = [];
+
+        ctx.beginPath();
+        for (let x = -stepX; x <= w + stepX; x += stepX) {
+          const dx = x - curX;
+          const distSq = dx * dx + Math.pow(baseY - curY, 2) * 1.35;
+          const influence = Math.exp(-distSq / (pushRadius * pushRadius));
+          const flowBias = pointer.vx * 0.9;
+
+          const primary = Math.sin(x * wave.freq + t * wave.speed * 60 + idx * 1.25) * wave.amp;
+          const secondary = Math.cos(x * (wave.freq * 1.7) - t * wave.speed * 38 + idx) * (wave.amp * 0.38);
+          const tidePull =
+            influence *
+            (Math.sin(dx * 0.025 - t * 2.4) * wakeStrength * 0.55 +
+              (curY < baseY ? 1 : -1) * wakeStrength * 0.45 +
+              flowBias * 0.25);
+
+          const y = baseY + primary + secondary + tidePull;
+          crestPts.push([x, y]);
+          if (x === -stepX) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(w + stepX, h + 12);
+        ctx.lineTo(-stepX, h + 12);
+        ctx.closePath();
+
+        const waterGrad = ctx.createLinearGradient(0, baseY - 24, 0, h);
+        waterGrad.addColorStop(0, `rgba(${wave.color}, ${wave.alpha})`);
+        waterGrad.addColorStop(1, "rgba(8, 24, 18, 0.04)");
+        ctx.fillStyle = waterGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        crestPts.forEach((pt, pIdx) => {
+          if (pIdx === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        const strokeAlpha = wave.goldAlpha + (pointer.active ? 0.14 : 0);
+        ctx.strokeStyle = `rgba(225, 197, 137, ${strokeAlpha.toFixed(3)})`;
+        ctx.lineWidth = idx === waves.length - 2 ? 1.45 : 1.05;
+        ctx.stroke();
+      });
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 2.25;
+        rp.alpha *= 0.968;
+        if (rp.r >= rp.maxR || rp.alpha <= 0.015) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r * 1.42, rp.r * 0.52, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(225, 197, 137, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+      }
+    }
+
+    function drawBlueprintFrame(curX, curY) {
+      const parallaxX = ((curX / Math.max(1, w)) - 0.5) * -18;
+      const parallaxY = ((curY / Math.max(1, h)) - 0.5) * -12;
+
+      // 1. Soft champagne-gold architectural drafting lamp glow tracking pointer
+      const lampRadius = Math.max(250, w * 0.34);
+      const lamp = ctx.createRadialGradient(curX, curY, 0, curX, curY, lampRadius);
+      lamp.addColorStop(0, pointer.active ? "rgba(225, 197, 137, 0.22)" : "rgba(198, 166, 103, 0.11)");
+      lamp.addColorStop(0.45, pointer.active ? "rgba(42, 104, 78, 0.18)" : "rgba(28, 72, 56, 0.1)");
+      lamp.addColorStop(1, "rgba(10, 29, 23, 0)");
+      ctx.fillStyle = lamp;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Subtle architectural module grid with parallax & interactive node beams
+      const cell = w > 720 ? 64 : 52;
+      const driftX = ((t * 9) % cell) + parallaxX;
+      const driftY = parallaxY;
+      const cols = Math.ceil(w / cell) + 2;
+      const rows = Math.ceil(h / cell) + 2;
+      const beamDist = Math.min(230, Math.max(150, w * 0.2));
+
+      ctx.strokeStyle = "rgba(198, 166, 103, 0.055)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = -1; c <= cols; c++) {
+        const gx = c * cell + (driftX % cell);
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+      }
+      for (let r = -1; r <= rows; r++) {
+        const gy = r * cell + (driftY % cell);
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+      }
+      ctx.stroke();
+
+      // 3. Minimalist cantilevered architectural wireframe silhouette in background
+      ctx.save();
+      ctx.translate(parallaxX * 1.4, parallaxY * 1.2);
+      const baseH = h * 0.88;
+      const archW = Math.min(440, w * 0.44);
+      const archX = w - archW - Math.max(24, w * 0.04);
+      const sway = Math.sin(t * 0.7) * 2.5;
+
+      ctx.strokeStyle = "rgba(198, 166, 103, 0.15)";
+      ctx.lineWidth = 1.1;
+      // Stepped podium slabs & structural columns
+      ctx.strokeRect(archX, baseH - 72 + sway, archW * 0.56, 72);
+      ctx.strokeRect(archX + archW * 0.28, baseH - 134 - sway * 0.6, archW * 0.68, 62);
+      ctx.strokeRect(archX + archW * 0.46, baseH - 178 + sway * 0.5, archW * 0.42, 44);
+      // Fine architectural louvres
+      ctx.beginPath();
+      for (let l = 1; l <= 5; l++) {
+        const lx = archX + archW * 0.31 + l * (archW * 0.085);
+        ctx.moveTo(lx, baseH - 134 - sway * 0.6);
+        ctx.lineTo(lx, baseH - 72 - sway * 0.6);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Illuminated grid intersections + laser-level beams near cursor
+      for (let c = -1; c <= cols; c++) {
+        const gx = c * cell + (driftX % cell);
+        for (let r = -1; r <= rows; r++) {
+          const gy = r * cell + (driftY % cell);
+          const dist = Math.hypot(gx - curX, gy - curY);
+          if (dist > beamDist) continue;
+          const intensity = Math.pow(1 - dist / beamDist, 1.5);
+
+          // Tiny crisp golden "+" drafting tick
+          const tick = 3 + intensity * 3.5;
+          ctx.strokeStyle = `rgba(241, 217, 151, ${(intensity * (pointer.active ? 0.55 : 0.22)).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(gx - tick, gy);
+          ctx.lineTo(gx + tick, gy);
+          ctx.moveTo(gx, gy - tick);
+          ctx.lineTo(gx, gy + tick);
+          ctx.stroke();
+
+          // Delicate golden beam linking active pointer to close nodes
+          if (pointer.active && dist < beamDist * 0.72) {
+            ctx.strokeStyle = `rgba(198, 166, 103, ${(intensity * 0.22).toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(curX, curY);
+            ctx.lineTo(gx, gy);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 5. Precision dashed CAD drafting crosshair following pointer
+      if (pointer.active) {
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = "rgba(225, 197, 137, 0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.max(0, curX - 130), curY);
+        ctx.lineTo(Math.min(w, curX + 130), curY);
+        ctx.moveTo(curX, Math.max(0, curY - 105));
+        ctx.lineTo(curX, Math.min(h, curY + 105));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Expanding architectural diamond aperture pulses on move/click
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 2.1;
+        rp.alpha *= 0.962;
+        if (rp.r >= rp.maxR || rp.alpha <= 0.015) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(rp.x, rp.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeStyle = `rgba(225, 197, 137, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        const size = rp.r * 0.92;
+        ctx.strokeRect(-size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, w, h);
+
+      const prevX = pointer.x * w;
+      const prevY = pointer.y * h;
+      pointer.x += (pointer.tx - pointer.x) * 0.095;
+      pointer.y += (pointer.ty - pointer.y) * 0.095;
+      const curX = pointer.x * w;
+      const curY = pointer.y * h;
+      pointer.vx = curX - prevX;
+      pointer.vy = curY - prevY;
+      pointer.speed = Math.hypot(pointer.vx, pointer.vy);
+
+      if (isBlueprint) {
+        drawBlueprintFrame(curX, curY);
+      } else {
+        drawTideFrame(curX, curY);
+      }
+    }
+
+    const tick = () => {
+      t += 0.016;
+      drawFrame();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onPointerMove = (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const lx = e.clientX - rect.left;
+      const ly = e.clientY - rect.top;
+      pointer.tx = Math.max(0, Math.min(1, lx / rect.width));
+      pointer.ty = Math.max(0, Math.min(1, ly / rect.height));
+      pointer.active = true;
+
+      if (Math.hypot(lx - pointer.lastDistX, ly - pointer.lastDistY) > (isBlueprint ? 70 : 46)) {
+        pointer.lastDistX = lx;
+        pointer.lastDistY = ly;
+        spawnRipple(lx, ly, pointer.speed);
+      }
+    };
+
+    const onPointerDown = (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const lx = e.clientX - rect.left;
+      const ly = e.clientY - rect.top;
+      pointer.tx = Math.max(0, Math.min(1, lx / rect.width));
+      pointer.ty = Math.max(0, Math.min(1, ly / rect.height));
+      pointer.active = true;
+      spawnRipple(lx, ly, 16);
+    };
+
+    const onPointerLeave = () => {
+      pointer.active = false;
+      pointer.tx = 0.62;
+      pointer.ty = 0.45;
+    };
+
+    heroEl.addEventListener("pointermove", onPointerMove, { passive: true });
+    heroEl.addEventListener("pointerdown", onPointerDown, { passive: true });
+    heroEl.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("resize", resize, { passive: true });
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(resize);
+      ro.observe(heroEl);
+    }
+
+    resize();
+    if (!prefersReduced) {
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    window.__jimCleanupAboutHero = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (ro) ro.disconnect();
+      heroEl.removeEventListener("pointermove", onPointerMove);
+      heroEl.removeEventListener("pointerdown", onPointerDown);
+      heroEl.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("resize", resize);
+    };
+  }
+
+  function initAboutPillars() {
+    if (typeof window.__jimCleanupAboutPillars === "function") {
+      window.__jimCleanupAboutPillars();
+      window.__jimCleanupAboutPillars = null;
+    }
+
+    const grid = document.getElementById("aboutPillarsGrid");
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll(".about-pillar-card"));
+    if (!cards.length) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer =
+      window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    let activeCard = cards[0];
+    let pointerRaf = 0;
+    let trackedCard = null;
+    let nextVars = null;
+
+    const setActiveCard = (target) => {
+      if (!target) return;
+      activeCard = target;
+      cards.forEach((c) => c.classList.toggle("is-active", c === target));
+    };
+
+    const resetTilt = (card) => {
+      if (!card) return;
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+      card.style.setProperty("--gx", "50%");
+      card.style.setProperty("--gy", "30%");
+    };
+
+    const commitTilt = () => {
+      pointerRaf = 0;
+      if (!trackedCard || !nextVars) return;
+      trackedCard.style.setProperty("--rx", nextVars.rx);
+      trackedCard.style.setProperty("--ry", nextVars.ry);
+      trackedCard.style.setProperty("--gx", nextVars.gx);
+      trackedCard.style.setProperty("--gy", nextVars.gy);
+    };
+
+    const listeners = [];
+    cards.forEach((card) => {
+      const onEnter = () => setActiveCard(card);
+      const onClick = () => setActiveCard(card);
+      const onFocus = () => setActiveCard(card);
+      const onKeyDown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActiveCard(card);
+        }
+      };
+      const onMove = (e) => {
+        if (prefersReduced || !finePointer) return;
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+        const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+        trackedCard = card;
+        nextVars = {
+          rx: `${(-ny * 7.5).toFixed(2)}deg`,
+          ry: `${(nx * 8.5).toFixed(2)}deg`,
+          gx: `${((nx + 0.5) * 100).toFixed(1)}%`,
+          gy: `${((ny + 0.5) * 100).toFixed(1)}%`
+        };
+        if (!pointerRaf) pointerRaf = window.requestAnimationFrame(commitTilt);
+      };
+      const onLeave = () => {
+        resetTilt(card);
+        if (trackedCard === card) {
+          trackedCard = null;
+          nextVars = null;
+        }
+      };
+
+      card.addEventListener("pointerenter", onEnter);
+      card.addEventListener("click", onClick);
+      card.addEventListener("focus", onFocus);
+      card.addEventListener("keydown", onKeyDown);
+      card.addEventListener("pointermove", onMove, { passive: true });
+      card.addEventListener("pointerleave", onLeave);
+
+      listeners.push({ card, onEnter, onClick, onFocus, onKeyDown, onMove, onLeave });
+    });
+
+    window.__jimCleanupAboutPillars = () => {
+      if (pointerRaf) window.cancelAnimationFrame(pointerRaf);
+      listeners.forEach(({ card, onEnter, onClick, onFocus, onKeyDown, onMove, onLeave }) => {
+        card.removeEventListener("pointerenter", onEnter);
+        card.removeEventListener("click", onClick);
+        card.removeEventListener("focus", onFocus);
+        card.removeEventListener("keydown", onKeyDown);
+        card.removeEventListener("pointermove", onMove);
+        card.removeEventListener("pointerleave", onLeave);
+      });
+    };
   }
 
   function renderAboutPage() {
     const data = window.ABOUT_CONTENT;
     if (!data) return;
 
-    renderInnerHero("pageHero", data.hero);
+    const heroEl = document.getElementById("pageHero");
+    if (heroEl && data.hero) {
+      const h = data.hero;
+      const meta = INNER_HERO_META.about;
+      if (meta && meta.bg) {
+        const resolvedBg = new URL(resolvePath(meta.bg), document.baseURI).href;
+        heroEl.style.setProperty("--inner-hero-bg", `url("${resolvedBg}")`);
+      }
+
+      const breadcrumbHtml =
+        meta && meta.crumbs
+          ? `<nav class="hero-breadcrumb" aria-label="Breadcrumb">${meta.crumbs
+              .map((c, idx) => {
+                const sep = idx > 0 ? '<span aria-hidden="true">/</span>' : "";
+                return c.url
+                  ? `${sep}<a href="${resolvePath(c.url)}">${escapeHtml(c.label)}</a>`
+                  : `${sep}<span aria-current="page">${escapeHtml(c.label)}</span>`;
+              })
+              .join("")}</nav>`
+          : "";
+
+      const highlightsHtml = (h.highlights || [])
+        .map(
+          (item) => `
+            <div class="about-hero-stat">
+              <span class="about-stat-icon">${getAboutIcon(item.icon)}</span>
+              <div class="about-stat-copy">
+                <strong>${escapeHtml(item.value)}</strong>
+                <span>${escapeHtml(item.label)}</span>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+
+      heroEl.classList.add("inner-hero--about");
+      heroEl.innerHTML = `
+        <canvas class="about-tide-canvas" id="aboutHeroTide" aria-hidden="true"></canvas>
+        <div class="container about-hero-grid">
+          <div class="about-hero-main">
+            ${breadcrumbHtml}
+            <span class="eyebrow">${escapeHtml(h.eyebrow)}</span>
+            <h1>${escapeHtml(h.title)}</h1>
+            <p>${escapeHtml(h.description)}</p>
+            <div class="about-hero-actions">
+              <a class="btn btn-gold" href="${escapeHtml(h.primaryActionUrl || "#aboutStory")}">${escapeHtml(h.primaryActionText || "Read Our Story")}</a>
+              <a class="btn btn-outline-light" href="${resolvePath(h.secondaryActionUrl || "pages/projects.html")}">${escapeHtml(h.secondaryActionText || "View Portfolio ↗")}</a>
+            </div>
+          </div>
+          <div class="about-hero-rail" aria-label="Architectural highlights">
+            ${highlightsHtml}
+          </div>
+        </div>
+      `;
+
+      initInnerHeroCanvas(heroEl, "aboutHeroTide", "tide");
+    }
 
     const storyEl = document.getElementById("aboutStory");
     if (storyEl && data.story) {
       const s = data.story;
+      const traitsHtml = (s.traits || [])
+        .map(
+          (tr) => `
+            <div class="about-trait-pill">
+              <span class="about-trait-icon">${getAboutIcon(tr.icon)}</span>
+              <span>${escapeHtml(tr.label)}</span>
+            </div>
+          `
+        )
+        .join("");
+
       storyEl.innerHTML = `
         <div class="container">
-          <div class="split-grid split-grid--equal">
-            <div>
-              <img class="wide-image" src="${resolvePath(s.image)}" alt="${escapeHtml(s.imageAlt)}" loading="lazy">
+          <div class="split-grid split-grid--equal about-story-grid">
+            <div class="about-collage">
+              <figure class="about-collage-main">
+                <img class="wide-image" width="1100" height="733" decoding="async" src="${resolvePath(s.image)}" alt="${escapeHtml(s.imageAlt)}" loading="lazy">
+              </figure>
+              ${
+                s.detailImage
+                  ? `
+                    <figure class="about-collage-inset">
+                      <img width="600" height="408" decoding="async" src="${resolvePath(s.detailImage)}" alt="${escapeHtml(s.detailImageAlt || s.imageAlt)}" loading="lazy">
+                      ${s.detailBadge ? `<figcaption>${escapeHtml(s.detailBadge)}</figcaption>` : ""}
+                    </figure>
+                  `
+                  : ""
+              }
             </div>
-            <div>
+            <div class="about-story-copy">
               <span class="eyebrow">${escapeHtml(s.eyebrow)}</span>
               <h2 class="display-heading">${escapeHtml(s.title)}</h2>
               ${s.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+              ${traitsHtml ? `<div class="about-traits-grid">${traitsHtml}</div>` : ""}
             </div>
           </div>
         </div>
@@ -1287,33 +1951,79 @@
     if (pillarsEl && data.pillars) {
       pillarsEl.innerHTML = `
         <div class="container">
-          <div class="grid-3">
+          <div class="grid-3 about-pillars-grid" id="aboutPillarsGrid">
             ${data.pillars
-              .map(
-                (p) => `
-                  <div class="info-panel">
-                    <span class="eyebrow">${escapeHtml(p.eyebrow)}</span>
+              .map((p, idx) => {
+                const num = String(idx + 1).padStart(2, "0");
+                return `
+                  <article class="info-panel about-pillar-card${idx === 0 ? " is-active" : ""}" data-pillar-idx="${idx}" tabindex="0">
+                    <span class="about-pillar-glint" aria-hidden="true"></span>
+                    <span class="about-pillar-num" aria-hidden="true">${num}</span>
+                    <span class="about-card-corner about-card-corner--tr" aria-hidden="true"></span>
+                    <span class="about-card-corner about-card-corner--bl" aria-hidden="true"></span>
+                    <div class="about-pillar-head">
+                      <span class="about-pillar-icon about-pillar-icon--${escapeHtml(p.icon)}">${getAboutIcon(p.icon)}</span>
+                      <span class="eyebrow">${escapeHtml(p.eyebrow)}</span>
+                    </div>
                     <h3>${escapeHtml(p.title)}</h3>
                     <p>${escapeHtml(p.description)}</p>
-                  </div>
-                `
-              )
+                    <div class="about-pillar-footer">
+                      <span class="about-pillar-dot" aria-hidden="true"></span>
+                      <span>${escapeHtml(p.anchor || "Architectural Standard")}</span>
+                    </div>
+                    <span class="about-pillar-rule" aria-hidden="true"></span>
+                  </article>
+                `;
+              })
               .join("")}
           </div>
         </div>
       `;
+
+      initAboutPillars();
     }
 
     const philoEl = document.getElementById("aboutPhilosophy");
     if (philoEl && data.philosophy) {
       const ph = data.philosophy;
+      const principlesHtml = (ph.principles || [])
+        .map(
+          (item) => `
+            <div class="about-principle-card">
+              <span class="about-principle-icon">${getAboutIcon(item.icon)}</span>
+              <div>
+                <h3>${escapeHtml(item.title)}</h3>
+                <p>${escapeHtml(item.caption)}</p>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+
       philoEl.innerHTML = `
         <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">${escapeHtml(ph.eyebrow)}</span>
-            <h2>${escapeHtml(ph.title)}</h2>
+          <div class="split-grid about-philo-grid">
+            <div class="about-philo-copy">
+              <div class="section-heading">
+                <span class="eyebrow">${escapeHtml(ph.eyebrow)}</span>
+                <h2>${escapeHtml(ph.title)}</h2>
+                <p>${escapeHtml(ph.description)}</p>
+              </div>
+              <div class="about-principles-grid">
+                ${principlesHtml}
+              </div>
+            </div>
+            ${
+              ph.image
+                ? `
+                  <figure class="about-philo-media">
+                    <img class="wide-image" width="1100" height="825" decoding="async" src="${resolvePath(ph.image)}" alt="${escapeHtml(ph.imageAlt || ph.title)}" loading="lazy">
+                    ${ph.imageCaption ? `<figcaption>${escapeHtml(ph.imageCaption)}</figcaption>` : ""}
+                  </figure>
+                `
+                : ""
+            }
           </div>
-          <p class="narrow-copy">${escapeHtml(ph.description)}</p>
         </div>
       `;
     }
@@ -1337,7 +2047,7 @@
 
     const grid = document.getElementById("projectsGrid");
     if (grid && data.items) {
-      grid.innerHTML = data.items.map((item) => renderProjectCard(item, true)).join("");
+      grid.innerHTML = data.items.map((item, idx) => renderProjectCard(item, true, idx)).join("");
     }
   }
 
@@ -1355,7 +2065,7 @@
         <div class="container">
           <div class="split-grid">
             <div>
-              <img class="wide-image" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
+              <img class="wide-image" width="1100" height="733" decoding="async" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
             </div>
             <div>
               <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
@@ -1369,29 +2079,34 @@
     }
 
     const focusEl = document.getElementById("categoryFocus");
-    if (focusEl && data.focus) {
-      const f = data.focus;
-      focusEl.innerHTML = `
-        <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">${escapeHtml(f.eyebrow)}</span>
-            <h2>${escapeHtml(f.title)}</h2>
+    if (focusEl) {
+      if (data.focus) {
+        focusEl.classList.remove("d-none");
+        const f = data.focus;
+        focusEl.innerHTML = `
+          <div class="container">
+            <div class="section-heading">
+              <span class="eyebrow">${escapeHtml(f.eyebrow)}</span>
+              <h2>${escapeHtml(f.title)}</h2>
+            </div>
+            <div class="grid-3">
+              ${f.items
+                .map(
+                  (item) => `
+                    <div class="info-panel">
+                      <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
+                      <h3>${escapeHtml(item.title)}</h3>
+                      <p>${escapeHtml(item.description)}</p>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
           </div>
-          <div class="grid-3">
-            ${f.items
-              .map(
-                (item) => `
-                  <div class="info-panel">
-                    <span class="eyebrow">${escapeHtml(item.eyebrow)}</span>
-                    <h3>${escapeHtml(item.title)}</h3>
-                    <p>${escapeHtml(item.description)}</p>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
-        </div>
-      `;
+        `;
+      } else {
+        focusEl.classList.add("d-none");
+      }
     }
 
     const featuredEl = document.getElementById("categoryFeatured");
@@ -1427,7 +2142,7 @@
         <div class="container">
           <div class="split-grid">
             <div>
-              <img class="wide-image" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
+              <img class="wide-image" width="1100" height="733" decoding="async" src="${resolvePath(o.image)}" alt="${escapeHtml(o.imageAlt)}" loading="lazy">
             </div>
             <div>
               <span class="eyebrow">${escapeHtml(o.eyebrow)}</span>
@@ -1657,6 +2372,14 @@
           window.__jimCleanupBrandStage();
           window.__jimCleanupBrandStage = null;
         }
+        if (typeof window.__jimCleanupAboutHero === "function") {
+          window.__jimCleanupAboutHero();
+          window.__jimCleanupAboutHero = null;
+        }
+        if (typeof window.__jimCleanupAboutPillars === "function") {
+          window.__jimCleanupAboutPillars();
+          window.__jimCleanupAboutPillars = null;
+        }
         if (typeof window.__jimCleanupCta === "function") {
           window.__jimCleanupCta();
           window.__jimCleanupCta = null;
@@ -1673,6 +2396,11 @@
         document.title = descriptor.title;
         document.body.dataset.page = descriptor.pageId;
         document.body.dataset.root = descriptor.root;
+        document.querySelectorAll('head link[rel*="icon"]').forEach((iconLink) => {
+          const rawIconHref = iconLink.getAttribute("href") || "";
+          const normalized = rawIconHref.replace(/^(?:\.\.\/)+/, "");
+          if (normalized) iconLink.setAttribute("href", resolvePath(normalized));
+        });
         mainEl.innerHTML = descriptor.mainHtml;
 
         if (pushState) {
@@ -1706,6 +2434,7 @@
 
         void mainEl.offsetWidth;
         mainEl.classList.add("is-entering");
+        window.dispatchEvent(new Event("resize"));
       } catch (_) {
         location.href = urlObj.href;
       }
@@ -1823,6 +2552,95 @@
     });
   }
 
+  function initCard3DTilt() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer =
+      window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (prefersReduced || !finePointer) return;
+
+    let activeCard = null;
+    let rafId = 0;
+    let nextVars = null;
+
+    const resetCard = (card) => {
+      if (!card) return;
+      card.classList.remove("is-tilting");
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+      card.style.setProperty("--px", "0px");
+      card.style.setProperty("--py", "0px");
+      card.style.setProperty("--gx", "50%");
+      card.style.setProperty("--gy", "30%");
+    };
+
+    const commitTilt = () => {
+      rafId = 0;
+      if (!activeCard || !nextVars) return;
+      activeCard.classList.add("is-tilting");
+      activeCard.style.setProperty("--rx", nextVars.rx);
+      activeCard.style.setProperty("--ry", nextVars.ry);
+      activeCard.style.setProperty("--px", nextVars.px);
+      activeCard.style.setProperty("--py", nextVars.py);
+      activeCard.style.setProperty("--gx", nextVars.gx);
+      activeCard.style.setProperty("--gy", nextVars.gy);
+    };
+
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!(e.target instanceof Element)) return;
+        const card = e.target.closest(".project-card");
+        if (!card || card.hidden) {
+          if (activeCard) {
+            resetCard(activeCard);
+            activeCard = null;
+          }
+          return;
+        }
+        if (activeCard && activeCard !== card) {
+          resetCard(activeCard);
+        }
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+        const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+
+        activeCard = card;
+        nextVars = {
+          rx: `${(-ny * 9.5).toFixed(2)}deg`,
+          ry: `${(nx * 10.5).toFixed(2)}deg`,
+          px: `${(nx * 14).toFixed(2)}px`,
+          py: `${(ny * 14).toFixed(2)}px`,
+          gx: `${((nx + 0.5) * 100).toFixed(1)}%`,
+          gy: `${((ny + 0.5) * 100).toFixed(1)}%`
+        };
+
+        if (!rafId) rafId = window.requestAnimationFrame(commitTilt);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "pointerout",
+      (e) => {
+        if (!(e.target instanceof Element)) return;
+        const card = e.target.closest(".project-card");
+        if (!card) return;
+        const related = e.relatedTarget instanceof Element ? e.relatedTarget.closest(".project-card") : null;
+        if (related !== card) {
+          resetCard(card);
+          if (activeCard === card) {
+            activeCard = null;
+            nextVars = null;
+          }
+        }
+      },
+      { passive: true }
+    );
+  }
+
   // Initialize shared chrome + current page content
   renderHeader();
   renderCta();
@@ -1830,4 +2648,5 @@
   renderPageById(document.body.dataset.page);
   initSoftRouter();
   initButtonEffects();
+  initCard3DTilt();
 })();

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b2e23"/>
+      <stop offset="55%" stop-color="#062119"/>
+      <stop offset="100%" stop-color="#02140f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff2ad"/>
+      <stop offset="32%" stop-color="#e7ae33"/>
+      <stop offset="65%" stop-color="#ffdf73"/>
+      <stop offset="100%" stop-color="#a8680c"/>
+    </linearGradient>
+    <linearGradient id="skyline" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22b262"/>
+      <stop offset="100%" stop-color="#0d6938"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep emerald medallion with metallic gold frame -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="url(#gold)" stroke-width="3.2"/>
+  <rect x="6" y="6" width="52" height="52" rx="10.5" fill="none" stroke="rgba(255,223,115,0.28)" stroke-width="0.9"/>
+
+  <!-- Architectural skyline behind wings -->
+  <g fill="none" stroke="url(#skyline)" stroke-width="2.4" stroke-linejoin="miter" stroke-linecap="square">
+    <path d="M25.5 34.5 V12.5 L31.5 8.5 V34.5"/>
+    <path d="M21 34.5 V21 L25.5 18"/>
+    <path d="M34 34.5 V14.5 L39.5 18 V34.5"/>
+    <path d="M41.5 34.5 V22.5 L46 25.5 V34.5"/>
+  </g>
+
+  <!-- Signature golden 3-feather wing + right wing with crisp emerald separation slits -->
+  <g fill="url(#gold)" stroke="#062119" stroke-width="1.15" stroke-linejoin="round">
+    <path d="M31 35 C26.6 33.8 20.5 33.2 17.8 29.8 C16.9 28.6 16.4 27.2 16.4 25.8 C19.8 29.4 25.8 30.4 31 35 Z"/>
+    <path d="M31.2 34.8 C25.8 31.8 19 30.8 15.8 26.2 C14.2 23.8 14 20.8 14.6 17.6 C17.6 22.4 22.4 24.4 27 27.6 C29.5 29.4 31 32.1 31.2 34.8 Z"/>
+    <path d="M31.8 34.6 C29 29.2 21.8 25.8 17.6 20.6 C14.6 17 14.5 12.6 15.2 9.4 C17.4 14.4 22.1 17.4 26.8 21.1 C30.4 24 32.1 28.4 31.8 34.6 Z"/>
+    <path d="M32.8 34.6 C36.8 33 38.6 28.2 41.6 25.2 C43.4 23.4 45.4 22.6 47.4 22.4 C43.6 26.2 41.4 32.8 32.8 34.6 Z"/>
+  </g>
+
+  <!-- Horizon gold curve -->
+  <path d="M12.5 38.2 Q32 32.2 51.5 38.2" fill="none" stroke="url(#gold)" stroke-width="2.3" stroke-linecap="round"/>
+
+  <!-- Bold JIM monogram legible even at 16px Chrome tab size -->
+  <text
+    x="32"
+    y="53.5"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-weight="700"
+    font-size="16.5"
+    letter-spacing="1.6"
+    fill="url(#gold)">JIM</text>
+</svg>

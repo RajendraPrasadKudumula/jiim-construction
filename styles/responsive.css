@@ -272,13 +272,18 @@
     color: rgba(212, 222, 215, 0.62);
   }
 
-@media (max-width: 991px) {
   .split-grid,
   .split-grid--equal,
   .split-grid--contact,
+  .about-hero-grid,
+  .about-philo-grid,
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .about-hero-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .grid-3,
@@ -373,8 +378,26 @@
   .values-grid,
   .grid-3,
   .grid-2,
-  .form-grid {
+  .form-grid,
+  .about-hero-rail,
+  .about-traits-grid,
+  .about-principles-grid {
     grid-template-columns: 1fr;
+  }
+
+  .about-collage {
+    padding-bottom: 0;
+    padding-right: 0;
+  }
+
+  .about-collage-inset {
+    position: relative;
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .about-hero-actions .btn {
+    width: 100%;
   }
 
   .filter-bar {
@@ -388,8 +411,17 @@
     text-align: center;
   }
 
-  .card-content p {
+  .card-content {
+    padding: 20px;
+  }
+
+  .info-panel {
+    padding: 26px 22px;
     min-height: 0;
+  }
+
+  .section-heading::after {
+    margin-top: 16px;
   }
 
   .map-frame {
@@ -416,6 +448,24 @@
     width: 100%;
     justify-content: space-between;
     padding-right: 54px;
+  }
+
+  .footer .footer-brand-lockup {
+    gap: 12px;
+  }
+
+  .footer-brand-mark {
+    width: 68px;
+    height: 54px;
+  }
+
+  .footer-brand {
+    font-size: 19px;
+  }
+
+  .footer-brand-sub {
+    font-size: 7.5px;
+    letter-spacing: 0.13em;
   }
 
   .footer-marquee-track {
@@ -583,7 +633,8 @@
   .split-char,
   .footer-col,
   .cta p,
-  .cta-actions {
+  .cta-actions,
+  .card-3d-shell {
     opacity: 1 !important;
     transform: none !important;
   }
