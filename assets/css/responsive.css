@@ -2,30 +2,37 @@
  * RESPONSIVE STYLES — Tablet & Mobile Adjustments
  * ============================================================================ */
 
-@media (max-width: 1240px) and (min-width: 992px) {
+@media (max-width: 1380px) and (min-width: 1200px) {
   .navbar {
-    padding: 6px 1.15rem;
-    gap: 10px;
+    padding: 6px 1rem;
+    gap: 8px;
   }
 
   .navbar-brand {
-    font-size: 13.5px;
+    font-size: 13px;
+    gap: 8px;
   }
 
   .navbar-brand small {
-    font-size: 6.2px;
-    letter-spacing: 0.13em;
+    font-size: 6px;
+    letter-spacing: 0.11em;
+  }
+
+  .brand-mark {
+    width: 58px;
+    height: 46px;
   }
 
   .navbar .nav-link {
-    padding: 8px 10px;
-    font-size: 10px;
-    letter-spacing: 0.055em;
+    padding: 7px 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.045em;
+    gap: 4px;
   }
 
-  .nav-visit {
-    padding: 0 9px;
-    font-size: 9.2px;
+  .navbar .nav-icon {
+    width: 12px;
+    height: 12px;
   }
 
   .navbar .nav-cta {
@@ -39,9 +46,7 @@
   .projects-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-@media (max-width: 991px) {
   body.nav-drawer-open {
     overflow: hidden;
   }
@@ -50,20 +55,16 @@
     height: auto;
     min-height: 74px;
     background: #0c2119;
-    border-bottom: 1px solid rgba(198, 166, 103, 0.2);
+    border-bottom: 1px solid rgba(198, 166, 103, 0.22);
     pointer-events: auto;
   }
 
   .site-header.is-scrolled {
-    background: rgba(11, 29, 22, 0.96);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom-color: rgba(198, 166, 103, 0.26);
+    border-bottom-color: rgba(198, 166, 103, 0.34);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   }
 
-  .site-header .navbar,
-  .site-header.is-scrolled .navbar {
+  .site-header .navbar {
     width: 100%;
     max-width: 100%;
     min-height: 70px;
@@ -72,9 +73,6 @@
     background: transparent;
     border-color: transparent;
     box-shadow: none;
-    transform: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   .site-header.is-menu-open,
@@ -141,6 +139,10 @@
       visibility 0s linear 0s;
   }
 
+  .navbar-collapse:not(.show) * {
+    pointer-events: none !important;
+  }
+
   .navbar-nav {
     flex-direction: column;
     align-items: stretch;
@@ -168,11 +170,7 @@
   .navbar-collapse.show .nav-item {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    transition-delay: calc(var(--nav-i, 0) * 55ms + 70ms);
-  }
-
-  .nav-caret {
-    display: none;
+    transition-delay: calc(var(--nav-i, 0) * 45ms + 60ms);
   }
 
   .navbar .nav-link {
@@ -189,52 +187,6 @@
     background: rgba(198, 166, 103, 0.1);
   }
 
-  /* Inline Portfolio Category Grid inside Curtain */
-  .navbar-collapse:not(.show) * {
-    pointer-events: none !important;
-  }
-
-  .nav-mega-drawer {
-    position: static;
-    width: 100%;
-    margin: 4px 0 12px;
-    padding: 12px;
-    transform: none;
-    opacity: 1;
-    visibility: inherit;
-    pointer-events: inherit;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.03);
-    box-shadow: none;
-  }
-
-  .nav-mega-drawer::before {
-    display: none;
-  }
-
-  .nav-mega-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .nav-mega-thumb {
-    width: 38px;
-    height: 38px;
-  }
-
-  .nav-mega-card {
-    padding: 8px;
-    gap: 8px;
-  }
-
-  .nav-mega-meta strong {
-    font-size: 11px;
-  }
-
-  .nav-mega-meta small {
-    font-size: 9.5px;
-  }
-
   .nav-drawer-footer {
     flex-direction: column;
     align-items: stretch;
@@ -245,7 +197,7 @@
 
   .nav-quick-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 8px;
     width: 100%;
   }
@@ -253,8 +205,14 @@
   .btn-action-pill,
   .nav-whatsapp {
     width: 100%;
-    height: 42px;
-    padding: 0 12px;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 999px;
+  }
+
+  .navbar .nav-whatsapp .nav-icon--wa {
+    width: 22px;
+    height: 22px;
   }
 
   .nav-wa-label {
@@ -275,6 +233,9 @@
     text-transform: uppercase;
     color: rgba(212, 222, 215, 0.62);
   }
+}
+
+@media (max-width: 991px) {
 
   .split-grid,
   .split-grid--equal,

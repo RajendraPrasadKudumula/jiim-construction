@@ -1036,8 +1036,33 @@
 }
 
 /* Maps & Notes */
+.map-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.map-head-row .section-heading {
+  margin-bottom: 0;
+}
+
+.map-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-dir-btn {
+  padding: 10px 20px;
+  font-size: 10.5px;
+}
+
 .map-frame {
-  height: 360px;
+  height: 380px;
   background: #e4eae4;
   border-radius: 14px;
   overflow: hidden;
@@ -1053,9 +1078,16 @@
 
 .sample-note {
   font-size: 12px;
-  color: #758078;
-  margin-top: 25px;
+  color: #5a6861;
+  margin-top: 18px;
   margin-bottom: 0;
+}
+
+.sample-note a {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ============================================================================

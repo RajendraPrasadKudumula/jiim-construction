@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102820">
+  <meta name="description" content="From hotel architecture to functional guest experiences, discover our approach to hospitality development.">
+  <title>Hotels &amp; Hospitality | JIM DEVELOPERS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/logo/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logo/apple-touch-icon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <style>html,body{background:#0c2119;margin:0}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="assets/images/logo/jim-developers-logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="assets/css/base.css" rel="stylesheet">
+  <link href="assets/css/layout.css" rel="stylesheet">
+  <link href="assets/css/sections.css" rel="stylesheet">
+  <link href="assets/css/responsive.css" rel="stylesheet">
+</head>
+
+<body data-page="hotels">
+  <header class="site-header" id="siteHeader">
+    <nav class="navbar container-fluid" aria-label="Main navigation">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark">
+          <img id="navBrandLogo" src="assets/images/logo/jim-developers-logo.svg" alt="JIM Developers Logo" width="76" height="60">
+        </span>
+        <span class="brand-wordmark">
+          JIM <b>DEVELOPERS</b>
+          <small>DESIGNING DREAMS AND BUILDING LEGACIES</small>
+        </span>
+      </a>
+      <button class="navbar-toggler" id="navToggler" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="navbar-collapse" id="mainNav">
+        <ul class="navbar-nav" id="navbarNav">
+          <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+          <li class="nav-item" style="--nav-i:0">
+            <a class="nav-link" data-nav-id="home" href="index.html" aria-label="Home">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg><span data-roll-text>Home</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:1">
+            <a class="nav-link" data-nav-id="about" href="about.html" aria-label="About">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg><span data-roll-text>About</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:2">
+            <a class="nav-link" data-nav-id="projects" href="projects.html" aria-label="Projects">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 4.5 9-4.5"/></svg><span data-roll-text>Projects</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:3">
+            <a class="nav-link active" data-nav-id="hotels" href="hotels.html" aria-label="Hotels" aria-current="page">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 11h3a1 1 0 0 1 1 1v9"/><path d="M8 7h4M8 11h4M8 15h4M2 21h20"/></svg><span data-roll-text>Hotels</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:4">
+            <a class="nav-link" data-nav-id="villas" href="villas.html" aria-label="Luxury Villas">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12 12 5l9 7"/><path d="M5 10.5V20h14v-9.5"/><path d="M9 20v-4a3 3 0 0 1 6 0v4"/></svg><span data-roll-text>Luxury Villas</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:5">
+            <a class="nav-link" data-nav-id="plots" href="plots.html" aria-label="Plots">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 11h18M11 4v16"/></svg><span data-roll-text>Plots</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:6">
+            <a class="nav-link" data-nav-id="houses" href="houses.html" aria-label="Houses">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/><path d="M10 14h4"/></svg><span data-roll-text>Houses</span>
+            </a>
+          </li>
+          <li class="nav-item" style="--nav-i:7">
+            <a class="nav-link" data-nav-id="contact" href="contact.html" aria-label="Contact">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span data-roll-text>Contact</span>
+            </a>
+          </li>
+        </ul>
+        <div class="nav-drawer-footer">
+          <div class="nav-quick-actions">
+            <a href="https://wa.me/919391928599?text=Hello%20JIM%20Developers%2C%20I%20would%20like%20to%20enquire%20about%20your%20projects%20and%20schedule%20an%20appointment." target="_blank" rel="noopener noreferrer" class="btn-action-pill nav-whatsapp" aria-label="Chat with JIM Developers on WhatsApp" title="Chat with JIM Developers on WhatsApp">
+              <svg class="nav-icon nav-icon--wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1.2-.8 1.8.8v1.4a1.5 1.5 0 0 1-1.6 1.5c-4-.3-7.3-3.6-7.6-7.6a1.5 1.5 0 0 1 1.5-1.6H10l.7 1.7-1.2.6Z"/></svg><span class="nav-wa-label">WhatsApp</span>
+            </a>
+          </div>
+          <a href="contact.html#enquiry" class="btn btn-gold nav-cta" aria-label="Enquire Now">
+            <span data-roll-text>Enquire Now</span>
+            <span class="nav-cta-arrow" aria-hidden="true">↗</span>
+          </a>
+          <div class="nav-drawer-meta" aria-hidden="true">Tirupati, Andhra Pradesh · Designing Dreams &amp; Building Legacies</div>
+        </div>
+      </div>
+      <span class="nav-scroll-progress" id="navScrollProgress" aria-hidden="true"></span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="inner-hero inner-hero--fx inner-hero--blueprint" id="pageHero" data-hero-fx="blueprint" style="--inner-hero-bg: url('../images/projects/hotels/hospitality.jpg')">
+      <canvas class="about-tide-canvas" data-hero-canvas aria-hidden="true"></canvas>
+      <div class="container about-hero-grid">
+        <div class="about-hero-main">
+          <nav class="hero-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="projects.html">Projects</a><span aria-hidden="true">/</span><span aria-current="page">Hotels</span></nav>
+          <span class="eyebrow">HOTELS &amp; HOSPITALITY · TIRUPATI</span>
+          <h1>JIM HOTELS</h1>
+          <p>From landmark hotel architecture to calm guest journeys, built for enduring hospitality value.</p>
+        </div>
+        <div class="about-hero-rail" aria-label="Page highlights">
+          <div class="about-hero-stat">
+            <span class="about-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M6.5 7.5h11M7.5 7.5v10M12 7.5v10M16.5 7.5v10M5 20.5h14M6 17.5h12"/></svg></span>
+            <div class="about-stat-copy">
+              <strong>JIM Hotels</strong>
+              <span>Boutique &amp; Business Hospitality</span>
+            </div>
+          </div>
+          <div class="about-hero-stat">
+            <span class="about-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.6 8.4 13.6 13.6 8.4 15.6 10.4 10.4 15.6 8.4"/><circle cx="12" cy="12" r="1"/></svg></span>
+            <div class="about-stat-copy">
+              <strong>Guest Flow</strong>
+              <span>Arrival Courtyards &amp; Dining</span>
+            </div>
+          </div>
+          <div class="about-hero-stat">
+            <span class="about-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></svg></span>
+            <div class="about-stat-copy">
+              <strong>Enduring Stone</strong>
+              <span>Hospitality-Grade Materials</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section category-overview-sec" id="categoryOverview">
+      <div class="container">
+        <div class="cat-overview-grid">
+          <div class="cat-overview-media">
+            <div class="cat-overview-frame">
+              <div class="cat-overview-photo-wrap">
+                <img width="1100" height="733" decoding="async" src="assets/images/projects/hotels/hospitality.jpg" alt="JIM Hotels twilight architectural facade and reflecting court" loading="eager">
+              </div>
+              <span class="card-corner card-corner--tr" aria-hidden="true"></span>
+              <span class="card-corner card-corner--bl" aria-hidden="true"></span>
+              <span class="cat-overview-badge">HOSPITALITY ARCHITECTURE</span>
+            </div>
+          </div>
+          <div class="cat-overview-copy">
+            <span class="eyebrow">DESIGNED WITH INTENTION</span>
+            <h2 class="display-heading">Crafted for memorable stays.</h2>
+            <p>Every hotel commission balances grand arrival volume with quiet acoustic retreats—uniting durable stone finishes, natural daylight, and seamless operational flow.</p>
+            <div class="cat-specs-grid">
+              <div class="cat-spec-tile">
+                <span class="cat-spec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M6.5 7.5h11M7.5 7.5v10M12 7.5v10M16.5 7.5v10M5 20.5h14M6 17.5h12"/></svg></span>
+                <div>
+                  <span class="cat-spec-label">Arrival</span>
+                  <span class="cat-spec-value">Grand Porte-Cochère</span>
+                </div>
+              </div>
+              <div class="cat-spec-tile">
+                <span class="cat-spec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span>
+                <div>
+                  <span class="cat-spec-label">Volume</span>
+                  <span class="cat-spec-value">Double-Height Atriums</span>
+                </div>
+              </div>
+              <div class="cat-spec-tile">
+                <span class="cat-spec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></svg></span>
+                <div>
+                  <span class="cat-spec-label">Suites</span>
+                  <span class="cat-spec-value">Acoustic sanctuary</span>
+                </div>
+              </div>
+              <div class="cat-spec-tile">
+                <span class="cat-spec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6.2V12c0 4.6 3.2 8.2 7.5 9.3 4.3-1.1 7.5-4.7 7.5-9.3V6.2L12 3Z"/><path d="m9.2 12.2 2 2 3.8-4"/></svg></span>
+                <div>
+                  <span class="cat-spec-label">Delivery</span>
+                  <span class="cat-spec-value">Turnkey Craftsmanship</span>
+                </div>
+              </div>
+            </div>
+            <a class="btn btn-darkgreen mt-4" href="contact.html#enquiry">Discuss Your Requirements ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-gallery-stage" id="categoryGallery" data-gallery-stage>
+      <div class="container">
+        <div class="gallery-header">
+          <div class="gallery-head-copy">
+            <span class="eyebrow">ARCHITECTURAL GALLERY</span>
+            <h2>Hospitality spaces in motion.</h2>
+            <p class="gallery-subtitle">Continuous exhibition showcase · Hover to pause · Drag or click any frame to inspect.</p>
+          </div>
+          <div class="gallery-controls">
+            <div class="gallery-counter gallery-counter--pill" aria-live="polite">
+              <span data-gallery-idx>01</span><span class="gallery-counter-sep">/</span><span class="gallery-counter-total" data-gallery-total>06</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-stage-viewport" data-gallery-viewport>
+        <div class="gallery-track" data-gallery-track>
+          <article class="gallery-card" data-orig-idx="0" tabindex="0" role="button" aria-label="Inspect Twilight Arrival Facade">
+            <div class="gallery-card-inner">
+              <div class="gallery-card-media">
+                <img width="1100" height="733" decoding="async" src="assets/images/projects/hotels/hospitality.jpg" alt="Twilight Arrival Facade" loading="eager">
+              </div>
+              <span class="gallery-card-tag">Exterior</span>
+              <span class="gallery-card-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </span>
+              <div class="gallery-card-overlay">
+                <h3>Twilight Arrival Facade</h3>
+                <p>Illuminated stone colonnade, warm timber soffits and reflecting arrival pool.</p>
+              </div>
+            </div>
+          </article>
+          <article class="gallery-card" data-orig-idx="1" tabindex="0" role="button" aria-label="Inspect Double-Height Lobby Atrium">
+            <div class="gallery-card-inner">
+              <div class="gallery-card-media">
+                <img width="1100" height="733" decoding="async" src="assets/images/projects/hotels/hotels-lobby.jpg" alt="Double-Height Lobby Atrium" loading="eager">
+              </div>
+              <span class="gallery-card-tag">Lobby</span>
+              <span class="gallery-card-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </span>
+              <div class="gallery-card-overlay">
+                <h3>Double-Height Lobby Atrium</h3>
+                <p>Fluted stone columns, forest-marble reception desk and serene water reflection court.</p>
+              </div>
+            </div>
+          </article>
+          <article class="gallery-card" data-orig-idx="2" tabindex="0" role="button" aria-label="Inspect Presidential Suite Retreat">
+            <div class="gallery-card-inner">
+              <div class="gallery-card-media">
+                <img width="1100" height="733" decoding="async" src="assets/images/projects/hotels/hotels-suite.jpg" alt="Presidential Suite Retreat" loading="eager">
+              </div>
+              <span class="gallery-card-tag">Suites</span>
+              <span class="gallery-card-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </span>
+              <div class="gallery-card-overlay">
+                <h3>Presidential Suite Retreat</h3>
+                <p>Teakwood slatted ceilings, garden-facing glass spans and calm ivory finishes.</p>
+              </div>
+            </div>
+          </article>
+          <article class="gallery-card" data-orig-idx="3" tabindex="0" role="button" aria-label="Inspect Courtyard &amp; Reflecting Pool">
+            <div class="gallery-card-inner">
+              <div class="gallery-card-media">
+                <img width="1100" height="733" decoding="async" src="assets/images/projects/hotels/hotels-courtyard.jpg" alt="Courtyard &amp; Reflecting Pool" loading="eager">
+              </div>
+              <span class="gallery-card-tag">Amenities</span>
+              <span class="gallery-card-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </span>
+              <div class="gallery-card-overlay">
+                <h3>Courtyard &amp; Reflecting Pool</h3>
+                <p>Emerald-tiled reflecting pool framed by cantilevered dining pavilions at dusk.</p>
+              </div>
+            </div>
+          </article>
+          <article class="gallery-card" data-orig-idx="4" tabindex="0" role="button" aria-label="Inspect Open Pavilion Promenade">
+            <div class="gallery-card-inner">
+              <div class="gallery-card-media">
+                <img width="1100" height="733" decoding="async" src="assets/images/pages/about-architecture.jpg" alt="Open Pavilion Promenade" loading="eager">
+              </div>
+              <span class="gallery-card-tag">Exterior</span>
+              <span class="gallery-card-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </span>
+              <div class="gallery-card-overlay">
+                <h3>Open Pavilion Promenade</h3>
+                <p>Shaded stone walkways overlooking landscaped water courts.</p>
+              </div>
+            </div>
+          </article>
+          <article class="gallery-card" data-orig-idx="5" tabindex="0" role="button" aria-label="Inspect Atrium Lounge &amp; Stair">
+            <div class="gallery-card-inner">
+              <div class="gallery-card-media">
+                <img width="1100" height="733" decoding="async" src="assets/images/pages/about-philosophy.jpg" alt="Atrium Lounge &amp; Stair" loading="eager">
+              </div>
+              <span class="gallery-card-tag">Lobby</span>
+              <span class="gallery-card-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </span>
+              <div class="gallery-card-overlay">
+                <h3>Atrium Lounge &amp; Stair</h3>
+                <p>Daylit sculptural circulation with vertical timber louvers.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="container gallery-stage-foot">
+        <div class="gallery-active-readout">
+          <span class="gallery-active-dot" aria-hidden="true"></span>
+          <span data-gallery-active-title>Twilight Arrival Facade</span>
+        </div>
+        <span class="gallery-stage-hint">AUTO-SCROLLING · DRAG OR CLICK FRAME TO INSPECT</span>
+      </div>
+    </section>
+    <section class="cta" id="siteCta" style="--cta-bg: url('../images/pages/cta-background.jpg')">
+      <div class="cta-backdrop" aria-hidden="true"></div>
+      <div class="cta-portal-frame" aria-hidden="true">
+        <span class="cta-corner cta-corner--tl"></span>
+        <span class="cta-corner cta-corner--tr"></span>
+        <span class="cta-corner cta-corner--bl"></span>
+        <span class="cta-corner cta-corner--br"></span>
+      </div>
+      <div class="container text-center cta-inner">
+        <span class="eyebrow cta-eyebrow">
+          <span class="cta-rule" aria-hidden="true"></span>
+          <span class="cta-eyebrow-text">LET'S BEGIN</span>
+          <span class="cta-rule" aria-hidden="true"></span>
+        </span>
+        <h2 class="cta-title">
+          <span class="cta-line" data-split-start="0">Your Dream Property</span>
+          <span class="cta-line cta-line--accent" data-split-start="3">Begins Here.</span>
+        </h2>
+        <span class="cta-title-underline" aria-hidden="true"></span>
+        <p class="cta-copy">Tell us what you envision. We'll help you take the next step.</p>
+        <div class="cta-actions">
+          <a class="btn btn-gold btn-interactive" href="contact.html#enquiry">Enquire Now ↗</a>
+          <a class="btn btn-outline-light btn-interactive" href="contact.html?visit=1#enquiry">Schedule a Site Visit</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="siteFooter">
+    <div class="footer-top-rule" aria-hidden="true"></div>
+    <div class="footer-glow" aria-hidden="true"></div>
+    <div class="footer-marquee" aria-hidden="true">
+      <div class="footer-marquee-track">
+        <span>JIM DEVELOPERS</span><span class="footer-marquee-dot">◆</span>
+        <span>DESIGNING DREAMS</span><span class="footer-marquee-dot">◆</span>
+        <span>BUILDING LEGACIES</span><span class="footer-marquee-dot">◆</span>
+        <span>TIRUPATI</span><span class="footer-marquee-dot">◆</span>
+        <span>JIM DEVELOPERS</span><span class="footer-marquee-dot">◆</span>
+        <span>DESIGNING DREAMS</span><span class="footer-marquee-dot">◆</span>
+        <span>BUILDING LEGACIES</span><span class="footer-marquee-dot">◆</span>
+        <span>TIRUPATI</span><span class="footer-marquee-dot">◆</span>
+      </div>
+    </div>
+    <div class="container footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col footer-col--brand">
+          <a class="footer-brand-lockup" href="index.html" aria-label="JIM DEVELOPERS — Home">
+            <span class="footer-brand-mark">
+              <img src="assets/images/logo/jim-developers-logo.svg" alt="JIM Developers Logo" width="84" height="66" loading="lazy" decoding="async">
+            </span>
+            <span class="footer-brand-copy">
+              <span class="footer-brand">JIM DEVELOPERS</span>
+              <span class="footer-brand-sub">DESIGNING DREAMS AND BUILDING LEGACIES</span>
+            </span>
+          </a>
+          <p class="footer-tagline">Building Visions. Creating Landmarks.</p>
+          <p class="footer-desc">Thoughtfully planned spaces for living, business and the future.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a class="footer-roll-link" style="--item-i:0" href="about.html">About Us</a>
+            <a class="footer-roll-link" style="--item-i:1" href="projects.html">Our Projects</a>
+            <a class="footer-roll-link" style="--item-i:2" href="villas.html">Luxury Villas</a>
+            <a class="footer-roll-link" style="--item-i:3" href="plots.html">Residential Plots</a>
+          </nav>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <p class="footer-location">Tirupati, Andhra Pradesh, India</p>
+          <a class="footer-roll-link footer-contact-link" href="contact.html">Contact &amp; Enquiries ↗</a>
+          <p class="muted">Official contact details will be published after verification.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> JIM DEVELOPERS. All rights reserved.</span>
+        <div class="footer-bottom-right">
+          <span>Designed for what comes next.</span>
+          <button type="button" class="footer-top-btn" id="footerBackToTop" aria-label="Back to top">Top ↑</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <a class="floating-contact" id="floatingContact" href="contact.html#enquiry" aria-label="Send a property enquiry">✉</a>
+
+  <script src="assets/js/hero-fx.js" defer></script>
+  <script src="assets/js/gallery.js" defer></script>
+  <script src="assets/js/animations.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+
+</html>

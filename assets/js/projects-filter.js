@@ -1,14 +1,14 @@
 /**
  * ============================================================================
- * JIM DEVELOPERS — PROJECTS FILTER
- * ============================================================================
- * Powers the category filter buttons on pages/projects.html.
+ * JIM DEVELOPERS — PROJECTS FILTER & SINDU VILLAS ORIENTATION TABS
  * ============================================================================
  */
 
 window.initProjectFilters = function () {
   const buttons = document.querySelectorAll("[data-filter]");
   const cards = Array.from(document.querySelectorAll("[data-category]"));
+  if (!buttons.length || !cards.length) return;
+
   const reducedMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -23,22 +23,16 @@ window.initProjectFilters = function () {
         cards.forEach((card) => {
           const show = selected === "all" || card.dataset.category === selected;
           card.hidden = !show;
-          if (show && card.classList.contains("reveal-item")) {
-            card.classList.add("is-revealed");
-          }
+          if (show && card.classList.contains("reveal-item")) card.classList.add("is-revealed");
         });
         return;
       }
 
-      // FLIP Step 1 (FIRST): record currently visible positions
       const firstRects = new Map();
       cards.forEach((card) => {
-        if (!card.hidden) {
-          firstRects.set(card, card.getBoundingClientRect());
-        }
+        if (!card.hidden) firstRects.set(card, card.getBoundingClientRect());
       });
 
-      // Apply filter visibility
       const shownCards = [];
       cards.forEach((card) => {
         const show = selected === "all" || card.dataset.category === selected;
@@ -47,14 +41,11 @@ window.initProjectFilters = function () {
         card.style.opacity = "";
         card.hidden = !show;
         if (show) {
-          if (card.classList.contains("reveal-item")) {
-            card.classList.add("is-revealed");
-          }
+          if (card.classList.contains("reveal-item")) card.classList.add("is-revealed");
           shownCards.push(card);
         }
       });
 
-      // FLIP Step 2 (INVERT & PLAY): glide existing cards & 3D-rise newly shown cards
       let enterOrder = 0;
       shownCards.forEach((card) => {
         const first = firstRects.get(card);
@@ -75,9 +66,7 @@ window.initProjectFilters = function () {
         }
       });
 
-      if (shownCards.length) {
-        void shownCards[0].offsetWidth;
-      }
+      if (shownCards.length) void shownCards[0].offsetWidth;
 
       shownCards.forEach((card) => {
         const delay = card.dataset.flipDelay || "0";
@@ -85,14 +74,38 @@ window.initProjectFilters = function () {
         card.style.transition = `transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, opacity 0.38s ease ${delay}ms`;
         card.style.transform = "";
         card.style.opacity = "";
-
-        const cleanup = () => {
-          card.style.transition = "";
-        };
-        card.addEventListener("transitionend", cleanup, { once: true });
+        card.addEventListener(
+          "transitionend",
+          () => {
+            card.style.transition = "";
+          },
+          { once: true }
+        );
       });
     });
   });
 };
 
-window.initProjectFilters();
+window.initSinduPlans = function () {
+  const plansEl = document.getElementById("projectPlans");
+  if (!plansEl || plansEl.dataset.orientBound === "1") return;
+  plansEl.dataset.orientBound = "1";
+
+  const tabs = plansEl.querySelectorAll("[data-sv-orient]");
+  const panels = plansEl.querySelectorAll("[data-sv-panel]");
+  if (!tabs.length || !panels.length) return;
+
+  plansEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sv-orient]");
+    if (!btn) return;
+    const target = btn.dataset.svOrient;
+    tabs.forEach((t) => {
+      const active = t === btn;
+      t.classList.toggle("is-active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    panels.forEach((p) => {
+      p.classList.toggle("d-none", p.dataset.svPanel !== target);
+    });
+  });
+};

@@ -2,10 +2,6 @@
  * ============================================================================
  * JIM DEVELOPERS — HERO VIDEO CONTROLLER
  * ============================================================================
- * Keeps header height synced for full-viewport hero sizing and ensures
- * reliable muted autoplay + seamless endless looping on the homepage video.
- * Safe to re-run across soft page transitions.
- * ============================================================================
  */
 
 window.initHeroVideo = function () {
@@ -42,7 +38,6 @@ window.initHeroVideo = function () {
   const ensurePlay = () => {
     if (document.hidden || !document.body.contains(video)) return;
     if (!video.paused && !video.ended) return;
-
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {});
@@ -81,5 +76,3 @@ window.initHeroVideo = function () {
   window.addEventListener("pointerdown", resumeOnInteraction, { once: true, passive: true });
   window.addEventListener("touchstart", resumeOnInteraction, { once: true, passive: true });
 };
-
-window.initHeroVideo();

@@ -1,14 +1,31 @@
 /**
  * ============================================================================
- * JIM DEVELOPERS — INTERACTIVE ENQUIRY DESK & FORM HANDLER
- * ============================================================================
- * Syncs interactive property pills, message prompt templates, live validation,
- * Netlify / custom JSON endpoint submission, and 1-click WhatsApp & Email
- * concierge dispatch fallback so enquiries work cleanly on every host.
+ * JIM DEVELOPERS — INTERACTIVE CONCIERGE & ENQUIRY FORM HANDLER
  * ============================================================================
  */
 
 window.initEnquiryForm = function () {
+  const detailsEl = document.getElementById("contactDetails");
+  if (detailsEl && detailsEl.dataset.copyBound !== "1") {
+    detailsEl.dataset.copyBound = "1";
+    detailsEl.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".contact-copy-btn");
+      if (!copyBtn) return;
+      const text = copyBtn.dataset.copyText || "";
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = "Copied ✓";
+      copyBtn.classList.add("is-copied");
+      setTimeout(() => {
+        copyBtn.textContent = prev || "Copy";
+        copyBtn.classList.remove("is-copied");
+      }, 1600);
+    });
+  }
+
   const form = document.querySelector('form.enquiry-form[name="jim-enquiry"]');
   if (!form || form.dataset.bound === "1") return;
   form.dataset.bound = "1";
@@ -43,9 +60,7 @@ window.initEnquiryForm = function () {
 
   const params = new URLSearchParams(location.search);
   const hasVisit = params.has("visit") || location.hash.includes("visit=1");
-  if (hasVisit && propertyField) {
-    propertyField.value = "Site Visit";
-  }
+  if (hasVisit && propertyField) propertyField.value = "Site Visit";
   syncPillsToSelect();
 
   if (pillsBox && propertyField) {
@@ -76,13 +91,9 @@ window.initEnquiryForm = function () {
   const updateCharState = () => {
     if (!messageField || !charHint) return;
     const len = messageField.value.trim().length;
-    if (len === 0) {
-      charHint.textContent = "Quick templates below";
-    } else if (len < 10) {
-      charHint.textContent = `${10 - len} more characters needed`;
-    } else {
-      charHint.textContent = `${len} characters · Ready ✓`;
-    }
+    if (len === 0) charHint.textContent = "Quick templates below";
+    else if (len < 10) charHint.textContent = `${10 - len} more characters needed`;
+    else charHint.textContent = `${len} characters · Ready ✓`;
   };
 
   form.querySelectorAll(".form-control, .form-select").forEach((el) => {
@@ -115,9 +126,8 @@ window.initEnquiryForm = function () {
 
   function showSuccessCard(mode, payload) {
     if (!successCard) return;
-    const cfg = (window.CONTACT_CONTENT && window.CONTACT_CONTENT.form) || {};
-    const waNum = cfg.whatsappNumber || "919391928599";
-    const emailTo = cfg.directEmail || "Office@Jimdevelopers.com";
+    const waNum = form.dataset.whatsapp || "919391928599";
+    const emailTo = form.dataset.email || "Office@Jimdevelopers.com";
     const summaryText = buildSummaryText(payload);
     const waUrl = `https://wa.me/${encodeURIComponent(waNum)}?text=${encodeURIComponent(summaryText)}`;
     const mailUrl = `mailto:${encodeURIComponent(emailTo)}?subject=${encodeURIComponent(`Property Enquiry — ${payload.property || "JIM Developers"}`)}&body=${encodeURIComponent(summaryText)}`;
@@ -197,8 +207,7 @@ window.initEnquiryForm = function () {
       message: String(fd.get("message") || "").trim()
     };
 
-    const cfg = (window.CONTACT_CONTENT && window.CONTACT_CONTENT.form) || {};
-    const endpoint = (cfg.formEndpoint || "").trim();
+    const endpoint = (form.dataset.endpoint || "").trim();
 
     if (location.protocol === "file:") {
       showSuccessCard("concierge", payload);
@@ -239,5 +248,3 @@ window.initEnquiryForm = function () {
     }
   });
 };
-
-window.initEnquiryForm();
